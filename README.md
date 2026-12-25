@@ -59,11 +59,13 @@ This wiki is written for both **human developers** and **AI coding agents**. Eve
 
 ### Project Formats & AO3 Compatibility
 - [.ao3proj & .eff Spec](docs/formats/ao3proj-and-eff-spec.md): PKZIP default, Beta ZSTD, `.eff` magic & MIME, archive caps, `metadata.xml`, `plugin-assets/`, `agentic-datas/`, and AES v1/v2 crypto.
+- [.etd Theme Design Spec](docs/formats/etd-theme-spec.md): Declarative `.etd` archive container, `theme.xml`, static-only `theme.ts` validator, CSS sanitizer, WCAG contrast checks, and Apple/macOS-style titlebar hooks.
 - [AO3 HTML & Work Skin](docs/formats/ao3-html-and-workskin.md): Allowed 64 tags, 10 attributes, sanitizer rules, HTML/CSS linter rules, and formatter.
 
 ### Ecosystem, Wrangling & Security
 - [Wrangling Records & Shards](docs/wrangling/records-and-shards-spec.md): Strict SemVer tag releases, JSON-only validation, SHA-256 verification, search scoring, and ship synthesis.
 - [Marketplace Submission & CI](docs/marketplace/submission-and-ci.md): Registry schemas, `ownerId` anti-repojacking, ETag/304 sync, and automated PR pipeline.
+- [Auth, RFC 7009 & Device Sessions](docs/security/auth-and-sessions.md): Short-lived 15m tokens, rotating refresh families, RFC 7009 revocation, unconditional local sign-out, sign out of all devices, and device login check.
 - [Threat Model & Boundaries](docs/security/threat-model-and-boundaries.md): End-to-end trust boundaries, invariants, and private vulnerability reporting.
 
 ---

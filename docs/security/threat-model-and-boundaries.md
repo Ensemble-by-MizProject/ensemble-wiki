@@ -133,6 +133,8 @@ Full copy-pasteable Markdown templates live at `guidelines/security/VULNERABILIT
 
 ## Related Pages
 
+- [Auth, RFC 7009 & Device Sessions](auth-and-sessions.md)
+- [`.etd` Theme Design Specification](../formats/etd-theme-spec.md)
 - [Skills Security Scanner Rules](../skills/security-scanner-rules.md)
 - [Sealed Releases and CI](../skills/sealed-releases-and-ci.md)
 - [Marketplace Submission and CI](../marketplace/submission-and-ci.md)

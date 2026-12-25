@@ -69,10 +69,10 @@ flowchart TD
 | --- | --- | --- | --- |
 | `ensemble-core` | `crates/ensemble-core` | `Ao3Project`, `Chapter`, `ZstdArchive` (`.ao3proj` / `.eff`), `AesCipher`, `DiffUtil`, `LoreManager`, `LoreGraph` (`.grph` DSL), `AppPaths`, `fs_secure`, `prompt_guard`, `local_ai_readiness` | Pure Rust, zero UI dependency; enforces `is_exact_loopback_url` and private file/dir helpers |
 | `ensemble-html` | `crates/ensemble-html` | `Ao3TagWhitelist`, `Ao3HtmlSanitizer`, `HtmlLinter`, `CssLinter`, `HtmlFormatter`, `Ao3HtmlExporter`, `SpellChecker` | Strips disallowed tags/attributes before save or export |
-| `ensemble-theme` | `crates/ensemble-theme` | `ThemeManager`, `AppTheme`, `SkinFlavor`, `AppSettings`, wallpaper dominant-color extraction | Saves `settings.json` via `write_private_file`; keeps MCP disabled by default (`mcp_enabled: false`) |
+| `ensemble-theme` | `crates/ensemble-theme` | `ThemeManager`, `AppTheme`, `SkinFlavor`, `AppSettings`, wallpaper dominant-color extraction, `.etd` theme package engine (`etd.rs`) | Saves `settings.json` via `write_private_file`; static-only `.etd` validation with zero JS execution; MCP disabled by default (`mcp_enabled: false`) |
 | `ensemble-plugin-engine` | `crates/ensemble-plugin-engine` | Lexer, parser, AST `ScriptEvaluator`, `ResourceGuard`, `PluginPermissions`, `PluginScanner`, `PluginVfsStore`, behavioral audit | `#![forbid(unsafe_code)]`; caps at 8 MB RAM, 150,000 AST steps, 250 ms/call, recursion depth 64, 5 MB disk |
 | `ensemble-net` | `crates/ensemble-net` | `Ao3Client`, `Ao3Parser`, `Ao3Session`, `altcha`, `wrangling`, `skill_fetcher`, `marketplace_comments`, `updater` | Enforces HTTPS and sealed-release verification on remote skill bundles |
-| `ensemble-account` | `crates/ensemble-account` | `MizProjectAccountClient`, OAuth 2.0 + PKCE (`LoopbackOAuthListener`), `StoredAccountSession`, skill sync | Rejects plain HTTP except explicitly allowed loopback dev URLs; private session storage |
+| `ensemble-account` | `crates/ensemble-account` | `MizProjectAccountClient`, OAuth 2.0 + PKCE (`LoopbackOAuthListener`), RFC 7009 revocation, device session checks, `StoredAccountSession`, skill sync | Rejects plain HTTP except explicitly allowed loopback dev URLs; unconditional local wipe on sign-out; private session storage |
 | `ensemble-mcp` | `crates/ensemble-mcp` | Embedded `rmcp` v3.13 server (36 tools, 9 static resources, 13 bundled skills, 1 template), `McpSecurityManager`, `ApprovalBroker`, `McpAuditLog`, `McpBridge`, `McpAgentInstaller`, `skill_security`, `llama` connector | Zero TCP ports by default (Local OS IPC only); `AskBeforeWrite` human approval gate |
 | `ensemble-tauri` | `crates/ensemble-tauri` | Desktop window shell (`decorations: false`), typed `#[tauri::command]` handlers, CLI subcommands (`llama`, `plugin`/`skill`, `--mcp-bridge`, `--mcp-status`) | Keeps `tauri` isolated from the 7 library crates |
 
@@ -136,4 +136,6 @@ The desktop binary enters through a thin `crates/ensemble-tauri/src/main.rs` wra
 - [Skills System Overview](../skills/README.md)
 - [Lore Graph Overview](../lore-graph/README.md)
 - [`.ao3proj` and `.eff` Format Specification](../formats/ao3proj-and-eff-spec.md)
+- [`.etd` Theme Design Specification](../formats/etd-theme-spec.md)
+- [Auth, RFC 7009 & Device Sessions](../security/auth-and-sessions.md)
 - [Threat Model and Security Boundaries](../security/threat-model-and-boundaries.md)
