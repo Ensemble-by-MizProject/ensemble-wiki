@@ -30,14 +30,14 @@
 ## MCP Server & Local AI
 - [MCP Overview](docs/mcp/README.md): Local OS IPC setup, `--mcp-bridge`, agent installer, `mcp.json` discovery.
 - [Tools Reference](docs/mcp/tools-reference.md): All 36 MCP tools with exact `camelCase` parameters, conditional requirements, annotations, security modes, and deprecated tools (`load_project`, `save_project`).
-- [Resources Reference](docs/mcp/resources-reference.md): All 9 static `ensemble://` resources, 13 bundled `ensemble://guide/*` skills, and `ensemble://skills/community/{author}/{skillName}` template.
+- [Resources Reference](docs/mcp/resources-reference.md): All 9 static `ensemble://` resources, 14 bundled `ensemble://guide/*` skills (including `ensemble-crossover-guide`), and `ensemble://skills/community/{author}/{skillName}` template.
 - [Transports & Security](docs/mcp/transports-and-security.md): IPC ACLs, opt-in Streamable HTTP (`127.0.0.1:26303`, 256-bit Bearer token, Origin check), `AskBeforeWrite`/`AlwaysAllow`/`ReadOnly`, approval timeouts (`120s` with progressToken / `55s` without), bridge reconnect replay, offline stub.
 - [Local AI & llama.cpp](docs/mcp/local-ai-and-llama-cpp.md): Strict loopback `llama.cpp` connector (`http://127.0.0.1:8080/v1`), `--include-project` summary-only boundary, Hardware Readiness 100-point scoring tiers.
 - [MCP Do and Don't](docs/mcp/dos-and-donts.md): Best practices for MCP callers and harnesses.
 
 ## Skills (SKILL.md)
-- [Skills Overview](docs/skills/README.md): Track 1 community vs Track 2 bundled skills.
-- [Authoring SKILL.md](docs/skills/authoring-skill-md.md): Frontmatter, slug rules, reserved namespaces, strict SemVer, URIs.
+- [Skills Overview](docs/skills/README.md): Track 1 community vs Track 2 bundled skills, 5-category / 18-subcategory taxonomy, descriptive template, and unified `.tar.gz`/`.zip`/`.md` offline import.
+- [Authoring SKILL.md](docs/skills/authoring-skill-md.md): Required frontmatter (`name`, `author`, `version`, `description`), `category`/`subcategory`, slug rules, reserved namespaces, strict SemVer, URIs, offline fallback, and author-directive primacy.
 - [Security Scanner Rules](docs/skills/security-scanner-rules.md): All 16 finding codes, 256 KiB cap, Unicode/bidi/emoji bans, 37 blocked code languages, 14 CLI patterns, 23 blocked extensions, 51 allowed reference domains, `prompt_guard`.
 - [Sealed Releases & CI](docs/skills/sealed-releases-and-ci.md): Zero-quota `info/refs` sealed tag discovery (`vMAJOR.MINOR.PATCH-YYYYMMDD.<12hex>`), `bundle-manifest.json`, bounded in-memory ZIP fetch, `community_sources.json`, `skills-security-scan.yaml`.
 - [Skills Do and Don't](docs/skills/dos-and-donts.md): Firewall-safe authoring rules.

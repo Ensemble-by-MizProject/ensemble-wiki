@@ -111,10 +111,12 @@ Requirement by track:
 | Key | Required | Parser Behavior |
 |---|---|---|
 | `title` | Optional | Display title. Surrounding single or double quotes are stripped. |
-| `name` | Recommended | Slug matching folder name. Used as `title` fallback when `title` is empty. |
-| `description` | Recommended | One or two plain sentences describing *what* the skill does and *when* agents should load it. Falls back to the first non-heading prose line (capped at `180` characters), then `"Local Markdown skill guidance."`. |
-| `version` | Required (remote) | Strict SemVer string (`MAJOR.MINOR.PATCH`). Falls back to provenance `version` if missing on disk. |
-| `author` | Optional | Used as default `<author>` on local `.md` import if user leaves Author blank (normalized via `normalize_slug_candidate`). For remote GitHub repos, the GitHub `<owner>` always wins. |
+| `name` | Required (local pkg & remote) | Lowercase slug matching folder name (`2` to `64` chars). Used as `title` fallback when `title` is empty. |
+| `description` | Required (local pkg & remote) | One or two plain sentences (minimum `10` chars for local package imports) describing *what* the skill does and *when* agents should load it. |
+| `version` | Required (local pkg & remote) | Strict SemVer string (`MAJOR.MINOR.PATCH`). Falls back to provenance `version` if missing on disk. |
+| `author` | Required (local pkg), normalized (remote) | Handle slug used to assign `ensemble://skills/community/<author>/<slug>` during local `.md`, `.tar.gz`, and `.zip` imports. For remote GitHub repos, the lowercased GitHub `<owner>` always wins. |
+| `category` | Recommended | Canonical top-level category (`craft`, `canon`, `lore`, `publishing`, or `utility`). Invalid values emit a non-blocking `INVALID_SKILL_CATEGORY` warning in CI. |
+| `subcategory` | Recommended | Canonical subcategory matching `category` (18 total values across the 5 categories). Mismatches emit `SUBCATEGORY_CATEGORY_MISMATCH` and unknown values emit `INVALID_SKILL_SUBCATEGORY`. |
 | `fandom` | Optional | Plain-text fandom or genre label used for catalog filtering. |
 | `tags` | Optional | Accepts inline bracket array `[romance, slow-burn]`, comma-separated string `romance, slow-burn`, or YAML bullet list (`- romance` on following lines). |
 
@@ -128,6 +130,8 @@ name: slow-burn-pacing
 title: Slow Burn Pacing
 version: 1.0.0
 author: alice-writes
+category: craft
+subcategory: pacing-and-structure
 description: Track emotional beats, unspoken tension, and scene transitions across multi-chapter slow-burn drafts in Ensemble.
 tags: [romance, slow-burn, pacing]
 fandom: Original Fiction
@@ -168,6 +172,7 @@ Query `ensemble://project/summary` and recent chapters before planning a beat so
 4. **Stay AO3-safe:** Never suggest inline `style="..."` or `dir="..."` attributes in chapter HTML; route styling to `set_workskin_css` scoped under `#workskin`.
 5. **Avoid unsafe patterns:** Zero shell commands, zero fenced executable code blocks, zero raw Unicode emoji, zero em dashes, and only allowlisted `https://` reference URLs.
 6. **Cite plain names first:** Prefer work titles, episode numbers, chapter labels, and wiki page titles when a clickable URL is not necessary.
+7. **Handle evolving live-service lore honestly:** For games and ongoing series that update past model training cutoffs, note curated HTTPS wiki sources, include a **No-Browser / Offline Fallback** telling agents without browser tools to ask the writer for excerpts instead of inventing mechanics, and state **Author-Directive Primacy** so custom AU rules always win.
 
 ---
 

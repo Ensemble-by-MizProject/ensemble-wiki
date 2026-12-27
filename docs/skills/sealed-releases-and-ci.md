@@ -82,7 +82,11 @@ Schema (`SealedBundleManifest`):
       "path": "slow-burn-pacing/SKILL.md",
       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "verdict": "PASS",
-      "declaredVersion": "1.2.0"
+      "declaredVersion": "1.2.0",
+      "category": "craft",
+      "subcategory": "pacing-and-structure",
+      "fandom": "Original Fiction",
+      "tags": ["romance", "slow-burn", "pacing"]
     }
   ]
 }
@@ -167,7 +171,8 @@ Written atomically with `write_private_file` (`0600` Unix / owner-only DACL Wind
 }
 ```
 
-- `installMode` values: `"single"`, `"pack-selected"`, `"local-md"`.
+- `installMode` values: `"single"`, `"pack-selected"`, `"local-archive"`, `"local-md"`.
+- Offline `.tar.gz`/`.tgz` and `.zip` skill package imports (`crates/ensemble-mcp/src/skill_archive.rs`) enforce the same archive safety guards (5 MiB compressed, 10 MiB uncompressed, zero symlinks/hardlinks/traversal/scripts), verify `contentSha256` (`<slug>\t<sha256>\n`) when CI manifests are present, and require bundled YAML frontmatter (`name`, `author`, `version`, `description`) on every imported skill.
 - Collision detection warns and requires explicit overwrite when `<author>/<slug>` already exists from a local `.md` import or a different repo under the same owner.
 - Manual update checks group installed skills by `repo`, probe `info/refs` once per repo, and fetch only installed skills when `commitSha` changes. If `sha256` changed without a SemVer `version` bump, the review modal warns explicitly.
 

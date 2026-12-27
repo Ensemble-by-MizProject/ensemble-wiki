@@ -72,8 +72,8 @@ Contains `packs[]` (repository summaries) and flat `skills[]` (individual skill 
 | Section | Key Fields |
 |---|---|
 | Root (`CatalogDto`) | `schemaVersion` (`1`), `generatedAt` (RFC 3339 UTC), `packs[]`, `skills[]` |
-| `packs[]` (`CatalogPackDto`) | `repo`, `owner`, `ownerId`, `branch` (optional), `releaseTag`, `contentSha256`, `ciVerdict`, `commitSha`, `skillCount`, `skillIds[]`, `fetchedAt` |
-| `skills[]` (`CatalogSkillDto`) | `id`, `slug`, `author`, `ownerId`, `repo`, `branch` (optional), `releaseTag`, `contentSha256`, `ciVerdict`, `commitSha`, `title`, `description`, `version`, `tags[]`, `fandom`, `byteSize`, `sha256`, `rawUrl`, `installSpec`, `deepLink` |
+| `packs[]` (`CatalogPackDto`) | `repo`, `owner`, `ownerId`, `branch` (optional), `releaseTag`, `contentSha256`, `ciVerdict`, `category` (optional), `subcategory` (optional), `commitSha`, `skillCount`, `skillIds[]`, `fetchedAt` |
+| `skills[]` (`CatalogSkillDto`) | `id`, `slug`, `author`, `ownerId`, `repo`, `branch` (optional), `releaseTag`, `contentSha256`, `ciVerdict`, `commitSha`, `title`, `description`, `version`, `category` (optional), `subcategory` (optional), `tags[]`, `fandom`, `byteSize`, `sha256`, `rawUrl`, `installSpec`, `deepLink` |
 
 `installSpec` works via copy/paste even when OS `ensemble://` protocol handlers are unavailable (such as portable Linux AppImages). `deepLink` never auto-installs; it always fetches directly from GitHub, verifies `sha256`, re-runs the dual-pass static scanner locally, and opens the human review modal.
 
@@ -126,12 +126,11 @@ Matched local skills are forced `enabled = false`, blocked from MCP `fetch_skill
 1. **Reading & installing require zero login.** Only uploaders submitting a repository via `mizproject-web` (`/submit`) sign in with GitHub OAuth.
 2. **Minimal OAuth scope:** Requests `read:user` only (never `repo` write scope).
 3. **Identity check:** Verifies uploader `login` and permanent numeric `id` (`ownerId`).
-4. **Structured PR / Issue:** Opens a review submission against `ensemble-marketplace-repository`. Submissions are **never auto-merged**; maintainers perform supply-chain trust review before adding an entry to `repos.json`.
-5. **CI Catalog Build:**
-   - Runs on `pull_request`, `push` on `repos.json`/workflows, scheduled every 6 to 12 hours, and `workflow_dispatch`.
-   - Least-privilege `permissions: contents: write` on commit job only; all GitHub Actions pinned to 40-char commit SHAs.
-   - Fetches `revocations.json`, validates `ownerId`, discovers latest sealed `ensemble-ci-checks` tag via `info/refs`, verifies `bundle-manifest.json` + bounded `codeload` ZIP SHA-256 digests, validates strict SemVer + `skill-scanner`, excludes revoked items, and commits `catalog.json` only if bytes changed.
-   - Mirrors verified snapshots to a private backup repository.
+4. **Structured PR / Issue:** Opens a review submission against `ensemble-marketplace-repository` (`entries/skills/<category>/<github_id>/<owner>--<repo>.json` with optional validated `subcategory` for skills). Submissions are **never auto-merged**; maintainers perform supply-chain trust review before merging to `main`.
+5. **CI Index & Catalog Build (`.github/workflows/build-index.yml`):**
+   - Runs automatically on pushes touching `entries/**` on `main` and via `workflow_dispatch`.
+   - Rebuilds `plugins.json`, `repos.json`, and `catalog.json` (`schemaVersion: 1`) from approved entries, downloading `bundle-manifest.json` and `skills-index.json` from each skill repository's sealed GitHub Release (allowlisted GitHub hosts only) and preserving `category`, `subcategory`, `fandom`, and `tags`.
+   - Retains prior cached `catalog.json` entries for a repository if a transient release fetch fails, preventing whole-index outages.
 
 ---
 
