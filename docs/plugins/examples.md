@@ -250,13 +250,112 @@ def open_uploader():
     ui.show_window()
 ```
 
+## 5. Dictionary and Thesaurus (`api.dictionaryapi.dev`)
+
+Demonstrates a real REST/JSON plugin combining `http.encode_component`, `http.inspect_link`, `http.get`, `json.try_parse`, `json.stringify`, per-plugin `storage.*` history, Enter-to-submit `ui.add_input`, read-only `ui.add_text_area`, `"chip"` synonym buttons, and live `editor.replace_selection`. The full published plugin lives in `Mizumo-prjkt/dictionary-ensemble-plugin`.
+
+- **Permissions needed**: `allowEditorRead`, `allowEditorWrite`, `allowStorage`, `allowUi`, `allowNetwork`, `allowedDomains: ["api.dictionaryapi.dev"]`
+- **Risk level**: `elevated` (uses `http.get` and `editor.replace_selection`)
+
+```python
+# @name: Dictionary & Thesaurus
+# @version: 1.0.0
+# @author: Mizumo-prjkt
+# @description: Look up definitions, examples, and synonyms via Free Dictionary API (dictionaryapi.dev).
+
+API_BASE = "https://api.dictionaryapi.dev/api/v2/entries/en/"
+SYNONYM_MAP = {}
+
+def render_dict(word, body_text, synonyms):
+    SYNONYM_MAP = {}
+    ui.create_window("Dictionary & Thesaurus", 520, 480)
+    ui.add_input("inp_word", "Word to look up (e.g. ephemeral)", word, "on_lookup")
+    ui.add_button("btn_lookup", "Look Up", "on_lookup", "primary")
+    ui.add_button("btn_sel", "Use Selection", "on_use_selection", "tonal")
+    ui.add_text_area("out_entry", body_text, True, "Definitions & Examples")
+    if len(synonyms) > 0:
+        ui.add_label("lbl_syns", "Synonyms (click to replace active selection, or look up):")
+        idx = 0
+        for syn in synonyms:
+            if idx >= 8:
+                break
+            wid = "syn_" + str(idx)
+            SYNONYM_MAP[wid] = syn
+            ui.add_button(wid, syn, "on_synonym_click", "chip")
+            idx += 1
+    ui.show_window()
+
+def lookup_word(raw_word):
+    word = str(raw_word).strip().strip(".,!?;:\"'()[]{}").strip()
+    if word == "":
+        render_dict("", "Enter a word and press Enter.", [])
+        return
+    url = API_BASE + http.encode_component(word.lower())
+    if not http.inspect_link(url).get("safe", False):
+        render_dict(word, "URL rejected by safety guard.", [])
+        return
+    resp = http.get(url)
+    code = int(resp.get("status", 0))
+    if code == 404:
+        err = json.try_parse(resp.get("body", ""), {})
+        render_dict(word, str(err.get("title", "No Definitions Found")) + "\n\n" + str(err.get("message", "")), [])
+        return
+    if not resp.get("ok", False):
+        render_dict(word, "Request failed (HTTP " + str(code) + ").", [])
+        return
+    entries = json.try_parse(resp.get("body", ""), [])
+    if type(entries) == "list" and len(entries) > 0:
+        first = entries[0]
+        meanings = first.get("meanings", [])
+        lines = [str(first.get("word", word))]
+        syns = []
+        for m in meanings:
+            lines.append("[" + str(m.get("partOfSpeech", "term")) + "]")
+            for s in m.get("synonyms", []):
+                if not (str(s) in syns):
+                    syns.append(str(s))
+            for d in m.get("definitions", []):
+                lines.append("  - " + str(d.get("definition", "")))
+        storage.set("last_word", json.stringify({"word": word}))
+        render_dict(word, "\n".join(lines), syns)
+        return
+    render_dict(word, "Unexpected response format.", [])
+
+@on_toolbar_click("Dictionary")
+@on_context_menu("Look Up Word in Dictionary")
+def open_dict():
+    sel = str(editor.get_selection()).strip()
+    if sel != "":
+        lookup_word(sel)
+        return
+    render_dict("", "Select a word or type one above, then click Look Up.", [])
+
+def on_lookup(widget_id):
+    lookup_word(ui.get_text("inp_word"))
+
+def on_use_selection(widget_id):
+    lookup_word(editor.get_selection())
+
+def on_synonym_click(widget_id):
+    if widget_id == None:
+        return
+    syn = SYNONYM_MAP.get(str(widget_id), "")
+    if syn == "":
+        return
+    if str(editor.get_selection()).strip() != "":
+        editor.replace_selection(syn)
+        status.notify("Replaced selection with \"" + syn + "\".")
+    else:
+        lookup_word(syn)
+```
+
 ## Do and Don't
 
 | Do | Don't |
 |---|---|
 | Test each snippet locally with `ensemble plugin install --local <file.er>` or in Plugin Manager. | Expect `allow_external_files`, `allow_network`, or `allow_browser` to turn on automatically. |
 | Guard `words = trimmed.split()` lengths before indexing (`if count > 140:` ensures `words[0..2]` exist). | Index `list[0]` without checking `len(list)`. |
-| Build multi-line UI strings using a loop and `"\n"` concatenation. | Call `"\n".join(lines)` (not implemented in `.er`). |
+| Use `"\n".join(lines)` or loop concatenation (`+=`) for multi-line UI text. | Index `list[0]` without checking `len(list)`. |
 | Keep examples self-contained with clear headers and plain-text labels. | Hardcode OS paths or redirect-prone third-party URLs in sample scripts. |
 
 ## Common Errors and Recovery

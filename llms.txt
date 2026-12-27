@@ -14,11 +14,13 @@
 - [AI Agent Guide](docs/agent-guide/README.md): Agent operating protocol, trust boundaries, revision-safe edits, and common error recovery.
 - [Threat Model & Boundaries](docs/security/threat-model-and-boundaries.md): End-to-end security invariants and private vulnerability reporting.
 - [Auth, RFC 7009 & Device Sessions](docs/security/auth-and-sessions.md): 15m access tokens, rotating refresh families, RFC 7009 revocation (`application/x-www-form-urlencoded`, `200`/`400`/`503 Retry-After`), unconditional local wipe, sign-out-all-devices, and device login check.
+- [Built-in Browser Settings](docs/security/builtin-browser-settings.md): `ui_preferences.json` defaults (`browserDisableJavascript`, `browserSendDoNotTrack`, `browserDisableGifRender`, `browserRejectOversizedImages`, `browserMaxImageDownloadMb` default `5 MB`, range `1..=100`), Rust `on_download` + media guard script enforcement.
+- [Direct AO3 Upload (Beta)](docs/security/ao3-direct-upload.md): `crates/ensemble-to-ao3` (`#![forbid(unsafe_code)]`), encrypted `<AppConfig>/ao3_direct_upload/cookies.vault`, HTTPS-only `archiveofourown.org` lock, `flag_ao3_direct_upload`, Cloudflare challenge vs AO3 error classification, and draft/ask/publish modes.
 
 ## Plugins (.er AST Sandbox)
 - [Plugins Overview](docs/plugins/README.md): Mental model, `#![forbid(unsafe_code)]` interpreter, and quickstart.
 - [Language Syntax](docs/plugins/language-syntax.md): Keywords, blocked dunders/builtins (`import`, `exec`, `eval`, bare `open`), operators, decorators, metadata headers.
-- [API Reference](docs/plugins/api-reference.md): Complete reference for global built-ins and all 10 namespaces: `editor.*`, `storage.*`, `status.*`, `plugins.*`, `ui.*`, `http.*`, `linter.*`, `browser.*`, `clipboard.*`, `files.*`.
+- [API Reference](docs/plugins/api-reference.md): Complete reference for global built-ins and all 11 namespaces: `editor.*`, `storage.*`, `status.*`, `plugins.*`, `ui.*`, `http.*`, `linter.*`, `browser.*`, `clipboard.*`, `files.*`, `json.*`.
 - [Pseudo-FS & File Picker](docs/plugins/pseudo-fs-and-file-picker.md): Isolated `/picked/`, `/storage/`, `/project/` mounts, `allow_external_files` (default false), 16 MB/file and 64 MB/plugin caps, `ui.add_file_picker`, `plugin-assets/<plugin_id>/<file>` archive persistence.
 - [Permissions & Security](docs/plugins/permissions-and-security.md): `PluginPermissions` defaults, exact loopback rules, homograph/IDN quarantine, clipboard null guarantee, static risk levels, 7 behavioral checks.
 - [Packaging & CI](docs/plugins/packaging-and-ci.md): GitHub Releases (`vMAJOR.MINOR.PATCH`), 4 required assets, `plugin-manifest.json` schema v1, `ensemble-plugin-scan-ci@v1`, `ensemble plugin` CLI.
@@ -53,7 +55,7 @@
 - [Marketplace Submission & CI](docs/marketplace/submission-and-ci.md): `repos.json`, `catalog.json`, `revocations.json`, `ownerId` anti-repojacking, ETag/304 sync, automated PR pipeline.
 
 ## Hard Numeric Limits (Quick Lookup)
-- Plugin script RAM: 8 MB (`ResourceLimits::max_memory_bytes`), steps: 150,000, timeout: 250 ms, recursion: 64, storage: 5 MB.
+- Plugin script RAM: 8 MB (`ResourceLimits::max_memory_bytes`), steps: 150,000, pure-CPU timeout: 250 ms, HTTP I/O wait: 30s cumulative / max 10 calls, JSON cap: 512 KiB / depth 32, recursion: 64, storage: 5 MB.
 - Plugin pseudo-FS: 16 MB/file, 64 MB/plugin disk total (`/picked` + `/storage`), 64 files max, 2 MB text read, 8 MB base64 read, 96-char safe filename.
 - Plugin project assets: 16 MB/file, 64 MB total per project archive under `plugin-assets/<plugin_id>/<filename>`.
 - Plugin overlays / diagnostics: 100 per batch, 512 chars text, 64 chars overlay ID.

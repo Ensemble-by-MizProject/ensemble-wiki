@@ -100,7 +100,8 @@ Every plugin repository must run `Ensemble-by-MizProject/ensemble-plugin-scan-ci
    - Hijack and injection patterns (`<script`, `onerror=`, `onload=`, `eval(`, `exec(`, `__import__`, `os.system`, `subprocess.`, prompt overrides).
    - API/capability detection cross-checked against `plugin-manifest.json`.
 2. **Sandboxed Behavioral Probes (`behavioral_sandbox.py`)**:
-   - Safe mini-AST evaluator (never uses Python `eval` or `exec`) running top-level code, lifecycle decorators, and `ui.add_button` callbacks against synthetic AO3 chapter and Work Skin CSS fixtures.
+   - Safe mini-AST evaluator (never uses Python `eval` or `exec`) running top-level code, lifecycle decorators, `ui.add_button` callbacks, and `ui.add_input` submit callbacks against synthetic AO3 chapter and Work Skin CSS fixtures.
+   - Supports the `json.*` namespace (`parse`, `try_parse`, `stringify`), `http.encode_component`, and `type()` parity starting in `ensemble-plugin-scan-ci` **`v1.1.0`** (`@v1`).
    - Verifies resource bounds, hook execution, permission isolation, clipboard null guarantee, HTTPS/no-redirect enforcement, and overlay/diagnostic descriptor hygiene.
    - Note: Ensemble Desktop's Rust behavioral runner additionally executes `vfs_isolation_probe` (check #7) to confirm host paths trap with `SecurityError` and `/picked/` stays denied by default.
 

@@ -111,7 +111,7 @@ Valid assignment targets:
 
 - **Conditionals**: `if cond:`, optional `elif cond:`, optional `else:`.
 - **For loops**: `for var in iterable:`. Iterates over `List` items, `String` characters, or `Dict` keys. Passing any other type traps with `TypeError: object is not iterable in 'for' loop`.
-- **While loops**: `while cond:`. Guarded by the 150,000 AST step cap and 250 ms timeout.
+- **While loops**: `while cond:`. Guarded by the 150,000 AST step cap and 250 ms pure-CPU timeout (bounded outbound HTTP I/O wait is tracked separately up to 30 seconds and 10 HTTP calls per invocation).
 - **Loop control**: `break`, `continue`, `pass`.
 - **Return**: `return` (returns `None`) or `return expr`.
 - **Functions**: `def name(param1, param2):`. Parameters are **positional only** and exact-arity checked (`TypeError: <name>() takes N positional arguments but M were given`). No default parameter values, no `*args`, no `**kwargs`, no keyword arguments in calls.
@@ -138,13 +138,21 @@ Only the following methods exist on primitive/container types. Accessing any oth
 |---|---|---|
 | `str` | `.upper()` | Returns uppercase copy |
 | `str` | `.lower()` | Returns lowercase copy |
-| `str` | `.strip()` | Trims leading and trailing whitespace |
+| `str` | `.strip([chars])` | Trims leading and trailing whitespace, or any character in optional `chars` string |
+| `str` | `.lstrip([chars])` | Trims leading whitespace, or any character in optional `chars` string |
+| `str` | `.rstrip([chars])` | Trims trailing whitespace, or any character in optional `chars` string |
 | `str` | `.split([sep])` | Splits on whitespace when called with no args, or on literal `sep` string (empty `sep` returns `[self]`) |
+| `str` | `.join(list)` | Joins a `List` of values coerced via `str(...)` using `self` as separator |
+| `str` | `.find(sub)` | Returns 0-based Unicode char index of `sub`, or `-1` if not found |
+| `str` | `.count(sub)` | Returns non-overlapping occurrence count of `sub` |
 | `str` | `.replace(old, new)` | Replaces all occurrences of `old` with `new` (requires 2 args; empty `old` returns unchanged copy) |
 | `str` | `.startswith(prefix)` | Returns `Bool` (`False` if 0 args) |
 | `str` | `.endswith(suffix)` | Returns `Bool` (`False` if 0 args) |
 | `list` | `.append(item)` | Appends exactly 1 item in place; returns `None` |
+| `list` | `.pop([index])` | Removes and returns last item, or item at optional `index` (supports negative indices; traps `IndexError:`) |
 | `dict` | `.keys()` | Returns `List` of string keys |
+| `dict` | `.values()` | Returns `List` of values |
+| `dict` | `.items()` | Returns `List` of `[key, value]` two-element lists |
 | `dict` | `.get(key, [default])` | Returns stored value, or `default`, or `None` |
 
 Dict values can also be read and written using dot notation (`info.title`), provided the key exists (for reads) and is not a keyword or `__` identifier.
@@ -165,8 +173,7 @@ Dict values can also be read and written using dot notation (`info.title`), prov
 | f-strings (`f"{a}"`) | No (`SyntaxError`) | `"value: " + str(a)` |
 | Triple-quoted strings | No (`SyntaxError`) | Single-line string with `\n` |
 | Slices (`s[1:4]`) | No (`SyntaxError`) | Loop with index or `str.split()` |
-| `str.join()`, `str.find()` | No (`AttributeError`) | Build strings with `+` in a loop; use `in` |
-| `try` / `except` | No (`SyntaxError`) | Check return dicts (`res.get("ok")`) and `None` explicitly |
+| `try` / `except` | No (`SyntaxError`) | Check return dicts (`res.get("ok")`), `json.try_parse(raw, default)`, and `None` explicitly |
 | `class`, `lambda`, `with` | No (`SyntaxError`) | Use `dict` records and `def` functions |
 | `**`, `//`, `*=`, `/=` | No (`SyntaxError`) | Use `*`, `int(a / b)`, `x = x * 2` |
 | Keyword args (`fn(x=1)`) | No (`SyntaxError`) | Positional arguments only |

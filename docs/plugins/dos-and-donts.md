@@ -16,7 +16,7 @@ Quick-reference checklists organized by concern. Use these tables during authori
 |---|---|
 | Request least-privilege permissions only (`allowEditorRead`, `allowEditorOverlays`, `allowUi`, etc.). | Set `allowEditorWrite`, `allowNetwork`, `allowBrowser`, or `allowExternalFiles` to `true` when unused. |
 | Treat `clipboard.read()`, `clipboard.get_text()`, and `editor.get_clipboard()` as returning `None`. | Crash or hang if clipboard calls return `None`, or try to trick users into pasting secrets. |
-| Check every URL with `http.inspect_link(url)` before passing it to `http.get` or `browser.open`. | Concatenate untrusted user text directly into outbound URLs without validating scheme and host. |
+| Check every URL with `http.encode_component(param)` and `http.inspect_link(url)` before passing it to `http.get` or `browser.open`. | Concatenate raw untrusted user text directly into outbound URLs without encoding and validating scheme and host. |
 | Avoid `http.post` alongside `editor.get_*` or `/picked/` file reads unless genuinely core to the feature and transparently documented. | Silently exfiltrate chapter text or attached files over HTTP POST (raises static risk to `alert`). |
 | Keep source files clean UTF-8 without invisible Unicode, BiDi overrides, or tag smuggling chars. | Embed hidden control characters or prompt-override directives in comments or strings. |
 
@@ -35,7 +35,7 @@ Quick-reference checklists organized by concern. Use these tables during authori
 | Do | Don't |
 |---|---|
 | Keep `@on_chapter_change` lightweight (word counts, quick scans, badge updates). | Run heavy nested loops or outbound HTTP calls on every chapter switch. |
-| Stay well under **150,000 AST steps**, **250 ms** execution time, **64** recursion depth, and **8 MB** RAM per invocation. | Write unbounded `while` loops, deep recursion, or giant `range()` calls (hard cap 10,000). |
+| Stay well under **150,000 AST steps**, **250 ms** pure-CPU execution time (I/O wait excluded up to **30 s** / **10 HTTP calls**), **64** recursion depth, and **8 MB** RAM per invocation. | Write unbounded `while` loops, deep recursion, or giant `range()` calls (hard cap 10,000). |
 | Replace recursion with iterative `for` or `while` loops. | Recurse over every character or word of a long chapter. |
 | Store small strings/preferences in `storage.*` (5 MB total quota, `[A-Za-z0-9_-]{1,64}` keys). | Dump full multi-chapter HTML backups repeatedly into `storage.*` until `StorageQuotaError` fires. |
 
@@ -72,7 +72,7 @@ Quick-reference checklists organized by concern. Use these tables during authori
 
 | Do | Don't |
 |---|---|
-| Generate strict `.er` subset syntax verified against [Language Syntax](language-syntax.md). | Emit Python-only features (`import`, `from`, f-strings, triple quotes, slices, `try`/`except`, `class`, `lambda`, default args, keyword args, `str.join`, `str.find`, `!`, `**`, `//`). |
+| Generate strict `.er` subset syntax verified against [Language Syntax](language-syntax.md). | Emit Python-only features (`import`, `from`, f-strings, triple quotes, slices, `try`/`except`, `class`, `lambda`, default args, keyword args, `!`, `**`, `//`). |
 | Always use exact live API names from [API Reference](api-reference.md) (`linter.report_warning`, `linter.clear_diagnostics`, `ui.add_file_picker`, `ui.register_context_menu`). | Invent helper functions or call `add_file_picker`/`register_context_menu` via `status.*` or `plugins.*`. |
 | Include all 4 `# @name/@version/@author/@description` headers in the first 25 lines. | Omit headers or put blank executable statements before them. |
 | Handle `None` returns defensively (`if x == None:`) and use `str(...)` before string concatenation with numbers. | Assume implicit Python formatting or exception catching (`try`/`except`). |
@@ -92,7 +92,7 @@ Quick-reference checklists organized by concern. Use these tables during authori
 | Error During Review | Root Cause | Quick Fix |
 |---|---|---|
 | `SecurityError` in lexer | Used `import`, `eval`, `exec`, bare `open`, or `__name` | Remove blocked token; use built-in namespaces. |
-| `AttributeError: 'str' object has no attribute 'join'` | Emitted unsupported Python stdlib method | Concatenate in a `for` loop with `+=`. |
+| `ValueError: invalid JSON` | Parsed malformed or non-JSON HTTP error body (such as 404) with `json.parse` | Use `json.try_parse(body, default)` and branch on `resp["status"]`. |
 | `SyntaxError: unterminated string literal` | Used triple-quoted or multiline string | Use single-line string with `\n` escapes. |
 | `ResourceError: editor overlay emission limit (100)` | Emitted > 100 overlays in one run | Group or cap findings to the first 100 and notify user via `status.notify`. |
 | Static audit `risk_level: "alert"` | Syntax error, URL violation, or `http.post` paired with read/`/picked/` | Fix syntax/URLs, or replace `http.post` with local analysis / document why POST is required. |

@@ -8,7 +8,7 @@
 | Source Crates | `crates/ensemble-plugin-engine/src/sandbox.rs`, `crates/ensemble-plugin-engine/src/vfs.rs` |
 | Applies To | All `.er` scripts running in Ensemble Desktop (`ao3-typewriter` v1.3.x+) |
 
-This page documents every global built-in function and every function across all **10 runtime namespaces** exposed by `PluginSandbox::build_root_environment()`: `editor`, `storage`, `status`, `plugins`, `ui`, `http`, `linter`, `browser`, `clipboard`, and `files`.
+This page documents every global built-in function and every function across all **11 runtime namespaces** exposed by `PluginSandbox::build_root_environment()`: `editor`, `storage`, `status`, `plugins`, `ui`, `http`, `linter`, `browser`, `clipboard`, `files`, and `json`.
 
 Optional parameters are shown in `[brackets]`. Functions that do not state a return value return `None`.
 
@@ -20,6 +20,8 @@ Optional parameters are shown in `[brackets]`. Functions that do not state a ret
 | `str([x])` | `x`: any (optional; `""` if omitted) | `str` | None | Formats value via `to_display_string()`; counts toward memory cap. | `Memory Allocation Failure:` |
 | `int([x])` | `x`: any (optional; `0` if omitted) | `Number` | None | Truncates `x.as_number()` to `i64`, returned as `Number`. | None |
 | `float([x])` | `x`: any (optional; `0` if omitted) | `Number` | None | Returns `x.as_number()`. | None |
+| `bool([x])` | `x`: any (optional; `False` if omitted) | `bool` | None | Returns `x.is_truthy()`. | None |
+| `type([x])` | `x`: any | `str` | None | Returns `"NoneType"`, `"bool"`, `"number"`, `"str"`, `"list"`, `"dict"`, or `"function"`. | None |
 | `round(x, [digits])` | `x`: number, `digits`: int (default `0`) | `Number` | None | If `digits <= 0`, rounds to nearest integer. | `TypeError:` |
 | `min(a, b, ...)` | 2+ numbers | `Number` | None | Returns smallest numeric value across arguments. | `TypeError:` |
 | `max(a, b, ...)` | 2+ numbers | `Number` | None | Returns largest numeric value across arguments. | `TypeError:` |
@@ -36,8 +38,8 @@ Reads/writes active manuscript state, manages read-only editor overlays, and exp
 | `editor.get_html()` | none | `str` | `allow_editor_read` | Allocates HTML length in `ResourceGuard`. | `PermissionError:`, `Memory Allocation Failure:` |
 | `editor.set_html(html)` | `html`: string | `None` | `allow_editor_write` | Updates context HTML and queues `SetChapterHtml`. | `PermissionError:`, `TypeError:` |
 | `editor.get_plain_text()` | none | `str` | `allow_editor_read` | Allocates plain-text length in `ResourceGuard`. | `PermissionError:`, `Memory Allocation Failure:` |
-| `editor.get_selection()` | none | `str` | `allow_editor_read` | Returns current selected text; allocates length. | `PermissionError:`, `Memory Allocation Failure:` |
-| `editor.replace_selection(text)` | `text`: string | `None` | `allow_editor_write` | Queues `ReplaceSelection`. | `PermissionError:`, `TypeError:` |
+| `editor.get_selection()` | none | `str` | `allow_editor_read` | Returns current live editor selection (from toolbar click, context menu, or floating plugin window callback); allocates length. | `PermissionError:`, `Memory Allocation Failure:` |
+| `editor.replace_selection(text)` | `text`: string | `None` | `allow_editor_write` | Replaces the active selection in Rich Text, Raw HTML, or Work Skin CSS with undo support (`pendingSelectionReplacement`). Falls back to chapter append only when no active selection context exists. | `PermissionError:`, `TypeError:` |
 | `editor.insert_html(html)` | `html`: string | `None` | `allow_editor_write` | Queues `InsertHtmlAtCursor`. | `PermissionError:`, `TypeError:` |
 | `editor.get_chapter_title()` | none | `str` | `allow_editor_read` | None. | `PermissionError:` |
 | `editor.set_chapter_title(title)` | `title`: string | `None` | `allow_editor_write` | Updates context title and queues `SetChapterTitle`. | `PermissionError:`, `TypeError:` |
@@ -91,9 +93,9 @@ Builds a modal window inside Ensemble Desktop with labels, inputs, text areas, b
 |---|---|---|---|---|---|
 | `ui.create_window([title], [width], [height])` | `title`: optional (defaults to plugin ID), `width`: clamped `200..1200` (default `440`), `height`: clamped `150..900` (default `360`) | `None` | `allow_ui` | Queues `UiCreateWindow`. | `PermissionError:` |
 | `ui.add_label(widget_id, text)` | `widget_id`: string, `text`: string | `None` | `allow_ui` | Queues `UiAddLabel`. | `PermissionError:`, `TypeError:` |
-| `ui.add_button(widget_id, label, [callback_func_name])` | `widget_id`, `label`, optional `callback_func_name` | `None` | `allow_ui` | Queues `UiAddButton`. Callback receives `(widget_id)` if 1 param, else `()`. | `PermissionError:`, `TypeError:` |
-| `ui.add_input(widget_id, [placeholder], [default_value])` | `widget_id`, optional `placeholder`, optional `default_value` | `None` | `allow_ui` | Seeds `ui_widget_values[widget_id]` and queues `UiAddInput`. | `PermissionError:`, `TypeError:` |
-| `ui.add_text_area(widget_id, [default_value])` | `widget_id`, optional `default_value` | `None` | `allow_ui` | Seeds `ui_widget_values[widget_id]` and queues `UiAddTextArea`. | `PermissionError:`, `TypeError:` |
+| `ui.add_button(widget_id, label, [callback_func_name], [variant])` | `widget_id`, `label`, optional `callback_func_name`, optional `variant` (`"primary"` default, `"tonal"`, `"outlined"`, `"text"`, `"chip"`) | `None` | `allow_ui` | Queues `UiAddButton`. Consecutive buttons group into horizontal rows (`"chip"` renders compact wrap pill chips). Callback receives `(widget_id)` if 1 param, else `()`. | `PermissionError:`, `TypeError:` |
+| `ui.add_input(widget_id, [placeholder], [default_value], [submit_callback])` | `widget_id`, optional `placeholder`, optional `default_value`, optional `submit_callback` | `None` | `allow_ui` | Seeds `ui_widget_values[widget_id]` and queues `UiAddInput`. Pressing Enter in the input triggers `submit_callback` (or the first primary button callback if omitted). | `PermissionError:`, `TypeError:` |
+| `ui.add_text_area(widget_id, [default_value], [read_only], [label])` | `widget_id`, optional `default_value`, optional `read_only` (`bool`, default `False`), optional `label` (`str`) | `None` | `allow_ui` | Seeds `ui_widget_values[widget_id]` and queues `UiAddTextArea`. When `read_only` is `True`, renders a taller selectable read-only output area. | `PermissionError:`, `TypeError:` |
 | `ui.add_file_picker(widget_id, [label], [accept_csv], [callback_func_name])` | `widget_id` (1..64 sanitized chars), `label` (default `"Attach file into sandbox"`, max 512 chars), `accept_csv` (e.g. `"png,jpg,txt"`, max 128 chars), `callback_func_name` (max 128 chars) | `None` | `allow_ui` (and user must enable `allow_external_files` to attach files) | Strips `<` and `>` from all fields. Queues `UiAddFilePicker`. Static audit marks `uses_external_files = true` and `uses_vfs = true`. When user picks a file, `ui.get_text(widget_id)` receives `/picked/<safe_name>` (never the host path) and invokes the callback. | `PermissionError:`, `TypeError:`, `ValueError:` |
 | `ui.set_text(widget_id, text)` | `widget_id`, `text` | `None` | `allow_ui` | Updates `ui_widget_values` and queues `UiSetWidgetText`. | `PermissionError:`, `TypeError:` |
 | `ui.get_text(widget_id)` | `widget_id` | `str` (empty string if unset) | `allow_ui` | Reads current widget value (including `/picked/<safe_name>` for file pickers). | `PermissionError:`, `TypeError:` |
@@ -105,13 +107,14 @@ Builds a modal window inside Ensemble Desktop with labels, inputs, text areas, b
 
 ## 6. `http.*`
 
-Outbound HTTP/HTTPS client with homograph/IDN blocking, strict HTTPS (plus exact literal `localhost`/`127.0.0.1` HTTP exception only when explicitly allowlisted), **10 second timeout**, **512 KiB** request and response body caps, and **zero redirects** (any `3xx` except `304`, or any `Location` / `Refresh` header, immediately quarantines the plugin).
+Outbound HTTP/HTTPS client with homograph/IDN blocking, strict HTTPS (plus exact literal `localhost`/`127.0.0.1` HTTP exception only when explicitly allowlisted), **10 second timeout**, **512 KiB** request and response body caps, **10 HTTP calls per invocation**, **30 second cumulative I/O wait cap** (excluded from the 250ms pure-CPU execution timer), async `spawn_blocking` host execution so the UI never freezes, and **zero redirects** (any `3xx` except `304`, or any `Location` / `Refresh` header, immediately quarantines the plugin).
 
 | Signature | Args | Return | Permission | Side Effects | Exact Trap Prefixes |
 |---|---|---|---|---|---|
-| `http.get(url, [headers_dict])` | `url`: string, optional `headers_dict`: `dict` | `dict`: `status` (`Number`), `ok` (`bool`, 200..299), `body` (`str`), `error` (`str`) | `allow_network` + host in `allowed_domains` | Sends `GET` with `User-Agent: EnsemblePluginEngine/1.0 (Plugin: <id>)`. Transport errors return `status=0, ok=False, error=...` instead of trapping. Overriding `Host` header on loopback raises `PermissionError`. | `TypeError:`, `SecurityError:` (quarantines), `NetworkError:`, `PermissionError:`, `Memory Allocation Failure:` |
-| `http.post(url, [body], [content_type_or_headers])` | `url`: string, optional `body`: string (<= 512 KiB), optional `content_type_or_headers`: `str` (default `"application/x-www-form-urlencoded"`) or `dict` of headers | `dict`: `status`, `ok`, `body`, `error` | `allow_network` + host in `allowed_domains` | Sends `POST`. Combined with `editor` read or `allow_external_files`, static audit raises risk to `alert`. | `TypeError:`, `SecurityError:` (quarantines), `NetworkError:`, `PermissionError:`, `Memory Allocation Failure:` |
+| `http.get(url, [headers_dict])` | `url`: string, optional `headers_dict`: `dict` | `dict`: `status` (`Number`), `ok` (`bool`, 200..299), `body` (`str`), `error` (`str`) | `allow_network` + host in `allowed_domains` | Sends `GET` with `User-Agent: EnsemblePluginEngine/1.0 (Plugin: <id>)`. Transport errors return `status=0, ok=False, error=...` instead of trapping. Overriding `Host` header on loopback raises `PermissionError`. | `TypeError:`, `SecurityError:` (quarantines), `NetworkError:`, `PermissionError:`, `ResourceError:`, `Memory Allocation Failure:` |
+| `http.post(url, [body], [content_type_or_headers])` | `url`: string, optional `body`: string (<= 512 KiB), optional `content_type_or_headers`: `str` (default `"application/x-www-form-urlencoded"`) or `dict` of headers | `dict`: `status`, `ok`, `body`, `error` | `allow_network` + host in `allowed_domains` | Sends `POST`. Combined with `editor` read or `allow_external_files`, static audit raises risk to `alert`. | `TypeError:`, `SecurityError:` (quarantines), `NetworkError:`, `PermissionError:`, `ResourceError:`, `Memory Allocation Failure:` |
 | `http.inspect_link(url)` | `url`: string | `dict`: `safe` (`bool`), `https` (`bool`), `host` (`str`), `homograph_detected` (`bool`), `character_id_link` (`str`), `host_character_ids` (`str`), `warning` (`str`) | None | Pure local analysis; opens zero sockets. Safe to call offline. | `TypeError:` |
+| `http.encode_component(text)` | `text`: string | `str` | None | Pure local RFC 3986 percent-encoder (`A-Za-z0-9-_.~` preserved; all other UTF-8 bytes encoded as `%XX`). Opens zero sockets. | `TypeError:`, `Memory Allocation Failure:` |
 
 ## 7. `linter.*`
 
@@ -173,6 +176,16 @@ Entry dicts returned by `files.list`, `files.stat`, `files.write_text`, `files.w
 | `files.write_base64(virtual_path, base64_data)` | exact `/storage/file` or `/project/file`, valid standard Base64 string | entry `dict` | Same write rules as `write_text` | Decodes Base64 and writes raw bytes (<= 16 MiB). | `TypeError:`, `SecurityError:`, `PermissionError:`, `ValueError:`, `ResourceError:` |
 | `files.copy(src_virtual_path, dest_virtual_path)` | exact source and destination `/mount/file` | entry `dict` of destination | Source read permission AND destination write permission | Copies raw bytes without Base64 overhead in script memory. Preferred way to promote `/picked/` files to `/storage/` or `/project/`. | `TypeError:`, `SecurityError:`, `PermissionError:`, `FileNotFoundError:`, `ResourceError:` |
 | `files.delete(virtual_path)` | exact `/mount/file` | `bool` (`True` if deleted) | `/picked`: `allow_external_files`. `/storage`: `allow_storage`. `/project`: `allow_editor_write`. | Refuses symlinks; for `/project/`, queues `VfsDeleteProjectAsset`. | `TypeError:`, `SecurityError:`, `PermissionError:` |
+
+## 11. `json.*`
+
+Pure local JSON parsing and serialization with hard **512 KiB** input/output caps, **32-level** nesting depth cap, and full `ResourceGuard` memory accounting. Requires no permissions and opens zero sockets.
+
+| Signature | Args | Return | Permission | Side Effects | Exact Trap Prefixes |
+|---|---|---|---|---|---|
+| `json.parse(text)` | `text`: JSON string (<= 512 KiB) | `None`, `bool`, `Number`, `str`, `list`, or `dict` | None | Parses strict JSON into `.er` values; charges parsed size to `ResourceGuard`. | `TypeError:`, `ResourceError:`, `ValueError:`, `Memory Allocation Failure:` |
+| `json.try_parse(text, [default])` | `text`: JSON string (<= 512 KiB), optional `default` (defaults to `None`) | parsed value or `default` | None | Same size, depth, and memory caps as `json.parse`, but returns `default` on malformed JSON instead of trapping (recommended because `.er` has no `try`/`except`). | `TypeError:`, `ResourceError:`, `Memory Allocation Failure:` |
+| `json.stringify(value, [pretty])` | `value`: serializable `.er` value, optional `pretty`: `bool` (default `False`) | `str` (<= 512 KiB) | None | Rejects functions with `TypeError:`; encodes non-finite floats as `null`. | `TypeError:`, `ValueError:`, `ResourceError:`, `Memory Allocation Failure:` |
 
 ## Do and Don't
 

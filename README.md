@@ -66,6 +66,8 @@ This wiki is written for both **human developers** and **AI coding agents**. Eve
 - [Wrangling Records & Shards](docs/wrangling/records-and-shards-spec.md): Strict SemVer tag releases, JSON-only validation, SHA-256 verification, search scoring, and ship synthesis.
 - [Marketplace Submission & CI](docs/marketplace/submission-and-ci.md): Registry schemas, `ownerId` anti-repojacking, ETag/304 sync, and automated PR pipeline.
 - [Auth, RFC 7009 & Device Sessions](docs/security/auth-and-sessions.md): Short-lived 15m tokens, rotating refresh families, RFC 7009 revocation, unconditional local sign-out, sign out of all devices, and device login check.
+- [Built-in Browser Settings](docs/security/builtin-browser-settings.md): Defaults for Disable JavaScript, Do Not Track (`DNT: 1`), Disable GIF Rendering, and Reject Oversized Image Downloads (`5 MB` default, `1` to `100 MB` cap).
+- [Direct AO3 Upload (Beta)](docs/security/ao3-direct-upload.md): Dedicated `ensemble-to-ao3` crate, isolated AES-256-CBC encrypted cookie vault, strict author/work/chapter-structure safety checks, Cloudflare classification, and draft/ask/publish upload modes.
 - [Threat Model & Boundaries](docs/security/threat-model-and-boundaries.md): End-to-end trust boundaries, invariants, and private vulnerability reporting.
 
 ---

@@ -41,6 +41,7 @@ Ensemble treats all external inputs (fanfiction manuscripts, imported HTML, Work
 - Plugin browser requests require explicit `allow_browser` permission.
 - Non-HTTPS URLs are rejected unless the user explicitly enables `flag_allow_http_plugin_browser`.
 - Each plugin receives its own isolated session ID (`plugin_session_id`), TLS certificate inspection state (`SslCertificateInfoDto`), and optional `sendDoNotTrack` preference.
+- Global defaults for JavaScript, `DNT: 1`, GIF blocking, and oversized image download rejection (`5 MB` default, `1` to `100 MB`) are documented in [Built-in Browser Settings](builtin-browser-settings.md).
 - Blocked navigation attempts are logged and recorded on the browser session for transparency.
 
 ### 3. MCP IPC/HTTP, Approval Gates, and Untrusted Project Data
