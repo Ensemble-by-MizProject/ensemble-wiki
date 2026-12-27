@@ -30,7 +30,7 @@ In Rust (`crates/ensemble-plugin-engine/src/permissions.rs`), `PluginPermissions
 Note on defaults:
 - `PluginManager::initialize_and_load_all` automatically inserts any statically detected domain into `allowed_domains` with value **`false`** (denied until user approval).
 - `PluginScanner::audit_script` always recommends `allow_network: false`, `allow_browser: false`, and `allow_external_files: false` regardless of what a script requests.
-- `status.*`, `plugins.get_self_id`, `http.inspect_link`, and clipboard null-safe reads require no extra permission toggle.
+- `status.*`, `plugins.get_self_id`, `http.inspect_link`, `http.encode_component`, `json.*`, and clipboard null-safe reads require no extra permission toggle.
 
 ## Domain Allowlist and Wildcard Loopback Exclusion
 
@@ -116,7 +116,7 @@ OS clipboard reading is completely blocked in Ensemble:
 
 | # | Check ID | Label | What It Verifies | Failure / Warning Condition |
 |---|---|---|---|---|
-| 1 | `load_and_resource_bounds` | Load & Resource Bounds | Parses `.er` source and runs top-level code within default `ResourceLimits` (8 MB RAM, 150k steps, 250 ms, depth 64). | Fails on parse/lex error or top-level trap. |
+| 1 | `load_and_resource_bounds` | Load & Resource Bounds | Parses `.er` source and runs top-level code within default `ResourceLimits` (8 MB RAM, 150k steps, 250 ms pure-CPU with separate bounded network I/O wait up to 30 s / 10 HTTP calls, depth 64). | Fails on parse/lex error or top-level trap. |
 | 2 | `hook_execution_declared_perms` | Hook Execution (Declared Permissions) | Runs `@on_chapter_change`, `@on_toolbar_click`, and `@on_context_menu` hooks under declared permissions. | Fails on `SecurityError` or unexpected trap; warns on `PermissionError`. |
 | 3 | `clipboard_null_guarantee` | Clipboard Null Guarantee | Runs probe calling `clipboard.read()`, `clipboard.get_text()`, and `editor.get_clipboard()` and asserts all three return `None`. | Fails if any returns non-null; warns if the audited script references clipboard APIs. |
 | 4 | `permission_boundary_isolation` | Permission Boundary Isolation | Re-runs top-level code and hooks with **all** permissions set to `false`. | Fails if any restricted action leaks or triggers a `SecurityError`. |
