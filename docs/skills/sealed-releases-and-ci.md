@@ -212,4 +212,5 @@ Ensemble's own repository runs **Skills Security Scan** on `ubuntu-24.04` with l
 - [Security Scanner Rules](security-scanner-rules.md)
 - [Do's and Don'ts](dos-and-donts.md)
 - [Marketplace Submission and CI](../marketplace/submission-and-ci.md)
+- [CLI Reference](../cli/README.md)
 - [Threat Model and Security Boundaries](../security/threat-model-and-boundaries.md)

@@ -123,4 +123,7 @@ Running `ensemble --mcp-status` reads `mcp.json`, prints the recorded PID, times
 - [AI Agent Operating Protocol](../agent-guide/README.md)
 - [Skills System Overview](../skills/README.md)
 - [Lore Graph Overview](../lore-graph/README.md)
+- [Google Antigravity Integration](../agents/antigravity.md)
+- [Third-Party Agent Integrations](../agents/third-party-integrations.md)
+- [CLI Reference](../cli/README.md)
 - [Threat Model and Security Boundaries](../security/threat-model-and-boundaries.md)

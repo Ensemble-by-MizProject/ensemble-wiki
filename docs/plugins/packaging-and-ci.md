@@ -127,20 +127,21 @@ python3 /path/to/ensemble-plugin-scan-ci/scripts/run_action.py \
 
 Inspect `dist/plugin-release/verdict-summary.md`, `dist/plugin-release/behavioral-audit-report.json`, and `dist/plugin-release/SHA256SUMS.txt` before pushing a tag.
 
-## CLI Reference (`ensemble plugin`)
+## CLI Reference (`ensemble plugin` vs `ensemble skill`)
 
-The desktop binary exposes `ensemble plugin` (aliased as `ensemble skill`) in `crates/ensemble-tauri/src/cli_plugins.rs`.
+Starting in v1.3.0, `ensemble plugin` and `ensemble skill` are **separate subcommands** (the old `skill` alias on `plugin` has been removed). See the complete [CLI Reference](../cli/README.md) for all flags and `ensemble agent` commands.
 
 `install` and `uninstall` require enabling **CLI Plugin & Skill Installer** (`flag_cli_plugin_installer`) under **Ensemble -> Settings -> Flags** after acknowledging the experimental warning. `list` always works.
 
 | Command | Flags / Args | Behavior |
 |---|---|---|
-| `ensemble plugin list` | none | Prints all installed `.er` plugins (`enabled`, `disabled`, or `quarantined`) and installed community skills. |
-| `ensemble plugin install --local <PATH>` | `--only <SLUGS>` (alias `--skills`), `-y`/`--yes`, `--overwrite` | Inspects a local `.er` file, `.md` skill, or directory (rejects symlinks), prints SHA-256, detected domains, capabilities (`overlays`, `diagnostics`, `browser`, `clipboard-read (returns null)`), and `LOCAL_SERVICE_WARNING` if loopback detected. Installs passing `.er` plugins with `allow_network: false` and `allow_browser: false` (and `allow_external_files: false`). |
-| `ensemble plugin install <SOURCE> [SLUGS]` | `--only <SLUGS>`, `-y`/`--yes`, `--overwrite` | Installs validated **community skills** from sealed GitHub releases (`owner/repo`, `owner/repo#slug`, GitHub URL, or `ensemble://install-skill` URI). For `.er` plugins from GitHub Releases, use Desktop Marketplace or download the verified release assets and install with `--local`. |
-| `ensemble plugin uninstall [TARGET]` | `-y`/`--yes` | Uninstalls an `.er` plugin (removes `.er` file, `secret_uidp` store dir, and manifest entry) or community skill (verifies target stays inside `community/` root). Supports interactive selection or comma-separated IDs/names. |
+| `ensemble plugin list` | none | Prints all installed `.er` plugins (`enabled`, `disabled`, or `quarantined`). |
+| `ensemble plugin install <SOURCE>` | `-y`/`--yes`, `--overwrite` | Installs a verified `.er` plugin from the **Ensemble Marketplace** (`plugins.json`). |
+| `ensemble plugin install -gh <OWNER/REPO>` | `--allow-unverified-plugins`, `-y`/`--yes`, `--overwrite` | Fetches directly from GitHub. Blocks repos missing official `ensemble-plugin-scan-ci` checks unless `--allow-unverified-plugins` is supplied (**danger**: allowing untrusted scripts can endanger your computer). |
+| `ensemble plugin install --local <PATH>` | `-y`/`--yes`, `--overwrite` | Inspects a local `.er` file or directory (rejects symlinks), prints SHA-256, detected domains, capabilities (`overlays`, `diagnostics`, `browser`, `clipboard-read (returns null)`), and `LOCAL_SERVICE_WARNING` if loopback detected. Installs passing `.er` plugins with `allow_network: false`, `allow_browser: false`, and `allow_external_files: false`. |
+| `ensemble plugin uninstall [TARGET]` | `-y`/`--yes` | Uninstalls an `.er` plugin (removes `.er` file, `secret_uidp` store dir, and manifest entry). Supports interactive selection or comma-separated IDs/names. |
 
-Exit codes: `0` on success or user cancel, `1` on validation/inspection/IO error, `2` when `flag_cli_plugin_installer` is disabled.
+Exit codes: `0` on success or user cancel, `1` on validation/CI gate/inspection/IO error, `2` when `flag_cli_plugin_installer` is disabled.
 
 ## Reporting Security Issues
 

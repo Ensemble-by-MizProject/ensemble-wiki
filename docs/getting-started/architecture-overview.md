@@ -4,7 +4,7 @@
 
 | Audience | Source Crates | Applies To |
 | --- | --- | --- |
-| Contributors, plugin authors, MCP integrators, AI agents | `ensemble-core`, `ensemble-html`, `ensemble-theme`, `ensemble-plugin-engine`, `ensemble-net`, `ensemble-account`, `ensemble-mcp`, `ensemble-tauri` | Ensemble v1.3.0 (Rust 2021, Tauri v2) |
+| Contributors, plugin authors, MCP integrators, AI agents | `ensemble-core`, `ensemble-html`, `ensemble-theme`, `ensemble-plugin-engine`, `ensemble-net`, `ensemble-account`, `ensemble-mcp`, `ensemble-to-ao3`, `ensemble-third-party-agents-integration`, `ensemble-tauri` | Ensemble v1.3.0 (Rust 2021, Tauri v2) |
 
 Ensemble (`ao3-typewriter`) is a local-first desktop creative writing studio for Archive of Our Own (AO3) authors. The workspace splits pure, UI-agnostic Rust domain crates from the Tauri v2 desktop shell so file handling, AO3 sanitization, plugin sandboxing, networking, and the embedded MCP server never depend on frontend or WebView APIs.
 
@@ -69,19 +69,20 @@ flowchart TD
 | --- | --- | --- | --- |
 | `ensemble-core` | `crates/ensemble-core` | `Ao3Project`, `Chapter`, `ZstdArchive` (`.ao3proj` / `.eff`), `AesCipher`, `DiffUtil`, `LoreManager`, `LoreGraph` (`.grph` DSL), `AppPaths`, `fs_secure`, `prompt_guard`, `local_ai_readiness` | Pure Rust, zero UI dependency; enforces `is_exact_loopback_url` and private file/dir helpers |
 | `ensemble-html` | `crates/ensemble-html` | `Ao3TagWhitelist`, `Ao3HtmlSanitizer`, `HtmlLinter`, `CssLinter`, `HtmlFormatter`, `Ao3HtmlExporter`, `SpellChecker` | Strips disallowed tags/attributes before save or export |
-| `ensemble-theme` | `crates/ensemble-theme` | `ThemeManager`, `AppTheme`, `SkinFlavor`, `AppSettings`, wallpaper dominant-color extraction, `.etd` theme package engine (`etd.rs`) | Saves `settings.json` via `write_private_file`; static-only `.etd` validation with zero JS execution; MCP disabled by default (`mcp_enabled: false`) |
+| `ensemble-theme` | `crates/ensemble-theme` | `ThemeManager`, `AppTheme`, `SkinFlavor`, `AppSettings`, wallpaper dominant-color extraction, built-in color/tint/texture/density customization | Saves `settings.json` via `write_private_file`; built-in customization only (`.etd` retired); MCP disabled by default (`mcp_enabled: false`) |
 | `ensemble-plugin-engine` | `crates/ensemble-plugin-engine` | Lexer, parser, AST `ScriptEvaluator`, `ResourceGuard`, `PluginPermissions`, `PluginScanner`, `PluginVfsStore`, behavioral audit | `#![forbid(unsafe_code)]`; caps at 8 MB RAM, 150,000 AST steps, 250 ms/call, recursion depth 64, 5 MB disk |
 | `ensemble-net` | `crates/ensemble-net` | `Ao3Client`, `Ao3Parser`, `Ao3Session`, `altcha`, `wrangling`, `skill_fetcher`, `marketplace_comments`, `updater` | Enforces HTTPS and sealed-release verification on remote skill bundles |
 | `ensemble-account` | `crates/ensemble-account` | `MizProjectAccountClient`, OAuth 2.0 + PKCE (`LoopbackOAuthListener`), RFC 7009 revocation, device session checks, `StoredAccountSession`, skill sync | Rejects plain HTTP except explicitly allowed loopback dev URLs; unconditional local wipe on sign-out; private session storage |
 | `ensemble-mcp` | `crates/ensemble-mcp` | Embedded `rmcp` v3.13 server (36 tools, 9 static resources, 13 bundled skills, 1 template), `McpSecurityManager`, `ApprovalBroker`, `McpAuditLog`, `McpBridge`, `McpAgentInstaller`, `skill_security`, `llama` connector | Zero TCP ports by default (Local OS IPC only); `AskBeforeWrite` human approval gate |
-| `ensemble-tauri` | `crates/ensemble-tauri` | Desktop window shell (`decorations: false`), typed `#[tauri::command]` handlers, CLI subcommands (`llama`, `plugin`/`skill`, `--mcp-bridge`, `--mcp-status`) | Keeps `tauri` isolated from the 7 library crates |
+| `ensemble-third-party-agents-integration` | `crates/ensemble-third-party-agents-integration` | `CloudAgentProvider`, `CloudAgentRegistry`, `PeerQuotaBoard`, `QuotaAwareOrchestrator`, `antigravity/` (`agy` CLI + plugin/MCP/skills installer) | `#![forbid(unsafe_code)]`; pure Rust with zero `tauri` dependency; cloud-only quota board (local `llama.cpp` stays standalone); gated behind `allowMcpAccess` |
+| `ensemble-tauri` | `crates/ensemble-tauri` | Desktop window shell (`decorations: false`), typed `#[tauri::command]` handlers, CLI subcommands (`llama`, `plugin`, `skill`, `agent`, `--mcp-bridge`, `--mcp-status`) | Keeps `tauri` isolated from all pure-Rust library crates |
 
 ## Tauri v2 Shell and Decoupled Core
 
 The desktop binary enters through a thin `crates/ensemble-tauri/src/main.rs` wrapper that calls `ensemble_tauri_lib::run()` (and attaches the parent console on Windows when CLI arguments are present). All business logic stays inside the 7 library crates:
 
 - **Main desktop app**: Hosts the React + TypeScript UI over typed Tauri IPC commands, keeping `Rich Text` (ProseMirror/TipTap), `Raw HTML` (CodeMirror 6), and `Work Skin CSS` (CodeMirror 6) synchronized with `Ao3Project`.
-- **CLI entrypoints**: The same executable serves `--mcp-bridge` (stdio-to-IPC relay), `--mcp-status` (diagnostic probe), `ensemble llama` (one-shot loopback `llama.cpp` client), and `ensemble plugin` / `ensemble skill` (behind the `flag_cli_plugin_installer` setting).
+- **CLI entrypoints**: The same executable serves `--mcp-bridge` (stdio-to-IPC relay), `--mcp-status` (diagnostic probe), `ensemble llama` (one-shot loopback `llama.cpp` client), `ensemble agent` (status, usage, models, install, ask, orchestrate), and separated `ensemble plugin` / `ensemble skill` installers (behind `flag_cli_plugin_installer`).
 - **Decoupled reuse**: Tests and headless tools can depend directly on `ensemble-core`, `ensemble-html`, `ensemble-plugin-engine`, or `ensemble-mcp` without booting WebKit/WebView2.
 
 ## Cross-Platform Directories (`AppPaths`)
@@ -136,6 +137,9 @@ The desktop binary enters through a thin `crates/ensemble-tauri/src/main.rs` wra
 - [Skills System Overview](../skills/README.md)
 - [Lore Graph Overview](../lore-graph/README.md)
 - [`.ao3proj` and `.eff` Format Specification](../formats/ao3proj-and-eff-spec.md)
-- [`.etd` Theme Design Specification](../formats/etd-theme-spec.md)
+- [Appearance, Textures & Live Preview](../customization/appearance-and-textures.md)
+- [CLI Reference](../cli/README.md)
+- [Third-Party Agent Integrations](../agents/third-party-integrations.md)
+- [Google Antigravity Integration](../agents/antigravity.md)
 - [Auth, RFC 7009 & Device Sessions](../security/auth-and-sessions.md)
 - [Threat Model and Security Boundaries](../security/threat-model-and-boundaries.md)

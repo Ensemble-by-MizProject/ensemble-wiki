@@ -1,0 +1,89 @@
+[Home](../../README.md) / Agents / Third-Party Integrations
+
+# Third-Party Agent Integrations (`ensemble-third-party-agents-integration`)
+
+| Field | Value |
+| --- | --- |
+| Audience | Rust contributors, AI harness maintainers (Antigravity, GPT Astra, future providers) |
+| Source Crate | `crates/ensemble-third-party-agents-integration/` |
+| Applies To | Ensemble Desktop v1.3.0+ (`#![forbid(unsafe_code)]`, pure Rust, zero `tauri` dep) |
+
+`ensemble-third-party-agents-integration` is a pure Rust workspace crate that hosts native CLI-backed cloud agent integrations outside the Tauri shell. Each provider owns its own subdirectory under `src/`, making it straightforward to add future agents (such as **GPT Astra** under `src/astra/`) without touching the core orchestrator, UI drawer, or MCP server.
+
+## Crate Layout
+
+```text
+crates/ensemble-third-party-agents-integration/
+  Cargo.toml                 # Pure Rust, zero tauri dependency
+  README.md                  # Provider addition checklist
+  src/
+    lib.rs                   # #![forbid(unsafe_code)] public re-exports
+    error.rs                 # Typed AgentIntegrationError (thiserror)
+    types.rs                 # Provider status, models, quota buckets, messages, stream events
+    traits.rs                # CloudAgentProvider async trait
+    browser_check.rs         # Chromium detection & Full Power guidance
+    registry.rs              # CloudAgentRegistry & PeerQuotaBoard (cloud-only)
+    orchestrator.rs          # Quota-aware Planner -> Worker runner
+    antigravity/             # Google Antigravity native provider (agy CLI)
+      mod.rs                 # AntigravityProvider impl
+      cli.rs                 # Safe argv builder & subprocess streaming
+      parser.rs              # NDJSON stream-json, models, and usage --json parsers
+      installer.rs           # Native plugin, MCP registration, and skills sync
+    astra/                   # Reserved slot for GPT Astra provider integration
+  tests/
+    integration_tests.rs     # Offline parser, argv, browser, installer, and quota tests
+```
+
+## Core Abstractions
+
+### `CloudAgentProvider` Trait (`src/traits.rs`)
+
+Every third-party cloud agent implements one uniform async interface:
+
+| Method | Responsibility |
+| --- | --- |
+| `provider_id(&self) -> &'static str` | Stable lowercase ID (e.g. `"antigravity"`, `"astra"`) |
+| `display_name(&self) -> &'static str` | Human-readable label shown in Settings and the Agent drawer |
+| `is_cloud_provider(&self) -> bool` | Always `true` for peer quota board participants |
+| `probe_status(&self, chromium_override: Option<&str>)` | Checks CLI binary, version, auth state, installed integration, synced skills, and Chromium availability |
+| `list_models(&self)` | Returns `Vec<AgentModelInfo>` including `is_orchestrator` flags |
+| `get_usage(&self)` | Returns `AgentUsageReport` with grouped quota buckets and remaining percentages |
+| `install_integration(&self, ...)` | Installs native harness config, registers Ensemble MCP, and syncs bundled + enabled community skills |
+| `run_turn(&self, req, on_event)` | Streams `AgentStreamEvent` deltas (supports normal chat, `--conversation` resume, and ephemeral side questions) |
+| `cancel_turn(&self, turn_id)` | Terminates an in-flight turn process cleanly |
+
+### `CloudAgentRegistry` and `PeerQuotaBoard` (`src/registry.rs`)
+
+- Holds registered `Arc<dyn CloudAgentProvider>` instances inside `AppState`.
+- Builds a **Peer Cloud Quota Board** summarizing each cloud provider's lowest remaining percentage, bucket details, and status summary.
+- **Cloud-only boundary**: Local `llama.cpp` inference stays completely standalone and never registers into `CloudAgentRegistry` or `PeerQuotaBoard`.
+
+### `QuotaAwareOrchestrator` (`src/orchestrator.rs`)
+
+Coordinates two-stage **Planner -> Worker** runs across any combination of registered cloud providers:
+
+1. Queries `PeerQuotaBoard` before launching work.
+2. Emits a `phase` event reporting live remaining quota.
+3. Calls the **Planner** provider/model to produce a structured step plan.
+4. Checks whether the selected **Worker** provider has remaining quota (`> 0%`). If exhausted, automatically falls back to the highest-remaining available cloud peer and records the switch in `orchestrator_trace`.
+5. Executes the **Worker** pass with the plan attached and returns combined output plus trace lines.
+
+### `browser_check.rs`
+
+Inspects whether a Chromium-based browser (`chromium`, `chromium-browser`, `google-chrome`, `brave`, `microsoft-edge`, `vivaldi`, or an explicit user override path) is available on the host. When missing in **Full Power** mode, providers emit structured setup guidance instead of failing silently.
+
+## How to Add a New Provider (for example `src/astra/`)
+
+1. Create `src/astra/` with `mod.rs`, `cli.rs`, `parser.rs`, and `installer.rs`.
+2. Implement `CloudAgentProvider` for `AstraProvider`.
+3. Export `pub mod astra;` in `src/lib.rs` (keeping `#![forbid(unsafe_code)]` and zero `.unwrap()`/`.expect()` in production paths).
+4. Register `AstraProvider` inside `CloudAgentRegistry::with_defaults()` (or `state.rs` in `ensemble-tauri`).
+5. Add offline fixture tests in `tests/integration_tests.rs` covering CLI arg building, stream parsing, quota JSON parsing, and fallback routing.
+6. Update Settings and `AgentChatDrawer` provider selectors to surface the new provider alongside Antigravity (all still gated behind `allowMcpAccess`).
+
+## Related Pages
+
+- [Google Antigravity Integration](antigravity.md)
+- [Architecture Overview](../getting-started/architecture-overview.md)
+- [CLI Reference](../cli/README.md)
+- [Local AI and llama.cpp](../mcp/local-ai-and-llama-cpp.md)

@@ -70,7 +70,7 @@ Both bundled and community skills declare `category` and `subcategory` in YAML f
 
 ## Unified Local Package Import (`.tar.gz`, `.tgz`, `.zip`, `.md`)
 
-Ensemble Desktop and `ensemble plugin install --local <path>` support importing:
+Ensemble Desktop and `ensemble skill install --local <path>` support importing:
 - CI-sealed `.tar.gz` / `.tgz` and `.zip` skill bundle archives (`<= 5 MiB` compressed, `<= 10 MiB` uncompressed, no symlinks, traversal, or embedded scripts; verifies `contentSha256` and per-skill SHA-256 digests when `package-meta.json` / `skills-index.json` / `bundle-manifest.json` are present).
 - Standalone `.md` files with **required bundled YAML frontmatter** (`name`, `author`, `version`, and `description`) so every imported skill lands cleanly under `skills/community/<author>/<slug>/SKILL.md` with canonical MCP URI `ensemble://skills/community/<author>/<slug>`.
 

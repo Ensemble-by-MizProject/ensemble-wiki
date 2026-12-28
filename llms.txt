@@ -10,7 +10,7 @@
 5. For plugins, never expose host filesystem paths: always use virtual pseudo-FS paths under `/picked/`, `/storage/`, or `/project/` via the `files.*` namespace.
 
 ## Core Architecture
-- [Architecture Overview](docs/getting-started/architecture-overview.md): 8 workspace crates, Tauri v2 shell, decoupled pure-Rust core, `AppPaths`, and security boundaries.
+- [Architecture Overview](docs/getting-started/architecture-overview.md): 9 workspace crates, Tauri v2 shell, decoupled pure-Rust core, `AppPaths`, and security boundaries.
 - [AI Agent Guide](docs/agent-guide/README.md): Agent operating protocol, trust boundaries, revision-safe edits, and common error recovery.
 - [Threat Model & Boundaries](docs/security/threat-model-and-boundaries.md): End-to-end security invariants and private vulnerability reporting.
 - [Auth, RFC 7009 & Device Sessions](docs/security/auth-and-sessions.md): 15m access tokens, rotating refresh families, RFC 7009 revocation (`application/x-www-form-urlencoded`, `200`/`400`/`503 Retry-After`), unconditional local wipe, sign-out-all-devices, and device login check.
@@ -32,6 +32,9 @@
 - [Tools Reference](docs/mcp/tools-reference.md): All 36 MCP tools with exact `camelCase` parameters, conditional requirements, annotations, security modes, and deprecated tools (`load_project`, `save_project`).
 - [Resources Reference](docs/mcp/resources-reference.md): All 9 static `ensemble://` resources, 14 bundled `ensemble://guide/*` skills (including `ensemble-crossover-guide`), and `ensemble://skills/community/{author}/{skillName}` template.
 - [Transports & Security](docs/mcp/transports-and-security.md): IPC ACLs, opt-in Streamable HTTP (`127.0.0.1:26303`, 256-bit Bearer token, Origin check), `AskBeforeWrite`/`AlwaysAllow`/`ReadOnly`, approval timeouts (`120s` with progressToken / `55s` without), bridge reconnect replay, offline stub.
+- [CLI Reference](docs/cli/README.md): Separated `ensemble plugin`, `ensemble skill`, `ensemble agent`, `ensemble llama`, `--mcp-bridge`, Marketplace default, `-gh` direct GitHub with CI check, and `--allow-unverified-plugins` / `--allow-unverified-skills` danger flags.
+- [Third-Party Agent Integrations](docs/agents/third-party-integrations.md): Pure Rust `#![forbid(unsafe_code)]` crate `crates/ensemble-third-party-agents-integration/`, `CloudAgentProvider`, `CloudAgentRegistry`, `PeerQuotaBoard` (cloud-only), `QuotaAwareOrchestrator`, and `src/astra/` extension guide.
+- [Google Antigravity Integration](docs/agents/antigravity.md): Local `agy` CLI (`--output-format=stream-json`, `-p=...`), `agy login`, Purist hide toggle (`allowMcpAccess`), plugin/MCP/14+community skill sync, Safe Studio vs Full Power Chromium check, `/yeah-side-question`, and Orchestrate tab.
 - [Local AI & llama.cpp](docs/mcp/local-ai-and-llama-cpp.md): Strict loopback `llama.cpp` connector (`http://127.0.0.1:8080/v1`), `--include-project` summary-only boundary, Hardware Readiness 100-point scoring tiers.
 - [MCP Do and Don't](docs/mcp/dos-and-donts.md): Best practices for MCP callers and harnesses.
 
@@ -47,7 +50,7 @@
 - [.grph DSL Specification](docs/lore-graph/grph-dsl-specification.md): Magic bytes (`89 47 52 50 48 01 0D 0A`), statements, types, shapes, arrows, styles, colors, auto-layout grid.
 - [Lore Database & MCP](docs/lore-graph/lore-database-and-mcp.md): `lore/*.json` schemas and `manage_lore_data` CRUD actions.
 - [.ao3proj & .eff Spec](docs/formats/ao3proj-and-eff-spec.md): Container magic (`EFF\x01TAKO03\r\n`, ZSTD, PKZIP), size/ratio caps, `metadata.xml`, `plugin-assets/`, `agentic-datas/` (5 MiB shared, 20 MiB localized), AES-256-CBC-HMAC-SHA256 v1/v2.
-- [.etd Theme Design Spec](docs/formats/etd-theme-spec.md): Magic (`ETD\x01ADACHI\r\n`), MIME (`application/vnd.ensemble.adachirei+etd`), 4 MB/8 MB/512 KB/32-entry caps, `theme.xml`, static-only `theme.ts` validator (no JS eval or component calls), sanitized CSS (blocks `@import`/`url()`/protected modal selectors), WCAG checks, `data-etd-*` hooks.
+- [Appearance, Textures & Live Preview](docs/customization/appearance-and-textures.md): Built-in `customAccentHex`, `customSurfaceTint`, `uiTexture`, `uiCornerStyle`, `uiDensity`, `uiButtonFeel`, WCAG AA live ratios, interactive Dark/Light preview (replaces retired `.etd` archives).
 - [AO3 HTML & Work Skin](docs/formats/ao3-html-and-workskin.md): 64 allowed tags, 10 attributes, sanitizer rules, HTML/CSS linter rules, formatter.
 
 ## Wrangling & Marketplace
@@ -62,7 +65,6 @@
 - Plugin HTTP: 10s timeout, 512 KiB POST body cap, 512 KiB response read cap, zero redirects.
 - SKILL.md: 262,144 bytes (256 KiB), compressed ZIP 5 MiB, uncompressed ZIP 10 MiB, max 100 skills/repo.
 - Archives: 128 MiB compressed, 256 MiB decompressed, 64 MiB/entry, 4096 entries, 100x max ratio.
-- `.etd` themes: 4 MiB compressed, 8 MiB decompressed, 512 KiB/entry, 32 entries, 100x max ratio (after 256 KiB).
 - Auth tokens: 60s auth code, 15m access token, 30d rotating refresh token family, 7d web session (1h rolling update, 15m freshAge, 5m cookieCache).
 - Agentic data: 5 MiB shared, 20 MiB localized.
 - MCP defaults: IPC primary (0 TCP ports), HTTP loopback port 26303 (opt-in), 120s approval (with progressToken) / 55s (without), 10-min tool grant (600s).

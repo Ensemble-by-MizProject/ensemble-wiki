@@ -14,7 +14,7 @@ This wiki is written for both **human developers** and **AI coding agents**. Eve
 | --- | --- | --- | --- |
 | **Plugin Developer** | Sandboxed `.er` scripts, UI windows, overlays, linter diagnostics, pseudo-FS file pickers | [Plugins Overview](docs/plugins/README.md) | [API Reference](docs/plugins/api-reference.md) and [Pseudo-FS File Picker](docs/plugins/pseudo-fs-and-file-picker.md) |
 | **Skill Author** | Offline `SKILL.md` writing guides validated by Ensemble's firewall | [Skills Overview](docs/skills/README.md) | [Authoring SKILL.md](docs/skills/authoring-skill-md.md) and [Security Scanner Rules](docs/skills/security-scanner-rules.md) |
-| **AI Agent / MCP Integrator** | Co-authoring clients, tool callers, local `llama.cpp` connectors | [AI Agent Guide](docs/agent-guide/README.md) | [MCP Tools Reference](docs/mcp/tools-reference.md) and [Resources Reference](docs/mcp/resources-reference.md) |
+| **AI Agent / MCP Integrator** | Co-authoring clients, tool callers, Antigravity (`agy`), local `llama.cpp` | [AI Agent Guide](docs/agent-guide/README.md) | [Antigravity Integration](docs/agents/antigravity.md) and [MCP Tools Reference](docs/mcp/tools-reference.md) |
 | **Format & Lore Tooling** | External readers/writers for `.ao3proj`, `.eff`, `.grph`, or AO3 HTML | [Architecture Overview](docs/getting-started/architecture-overview.md) | [Archive Spec](docs/formats/ao3proj-and-eff-spec.md) and [.grph DSL Spec](docs/lore-graph/grph-dsl-specification.md) |
 | **Wrangling Contributor** | Public JSON fandom, character, ship, and freeform tag shards | [Wrangling Records Spec](docs/wrangling/records-and-shards-spec.md) | [Marketplace Submission & CI](docs/marketplace/submission-and-ci.md) |
 | **Security Reviewer** | Auditing sandbox boundaries, revocation feeds, or reporting flaws | [Threat Model & Boundaries](docs/security/threat-model-and-boundaries.md) | [Permissions & Security](docs/plugins/permissions-and-security.md) |
@@ -33,7 +33,7 @@ This wiki is written for both **human developers** and **AI coding agents**. Eve
 - [API Reference](docs/plugins/api-reference.md): Every global built-in and all 10 namespaces (`editor`, `storage`, `status`, `plugins`, `ui`, `http`, `linter`, `browser`, `clipboard`, `files`).
 - [Pseudo-FS & File Picker](docs/plugins/pseudo-fs-and-file-picker.md): Isolated `/picked/`, `/storage/`, and `/project/` mounts, `allow_external_files` opt-in, quotas, and zero host path leakage.
 - [Permissions & Security](docs/plugins/permissions-and-security.md): Capability flags, loopback & homograph guards, clipboard null guarantee, static risk levels, and 7 behavioral audit checks.
-- [Packaging & CI](docs/plugins/packaging-and-ci.md): GitHub Releases distribution, `plugin-manifest.json`, `ensemble-plugin-scan-ci@v1`, and CLI commands.
+- [Packaging & CI](docs/plugins/packaging-and-ci.md): GitHub Releases distribution, `plugin-manifest.json`, `ensemble-plugin-scan-ci@v1`, and `ensemble plugin` CLI commands.
 - [Do and Don't](docs/plugins/dos-and-donts.md): Security, UX, performance, and authoring rules.
 - [Examples](docs/plugins/examples.md): Copy-pasteable working `.er` plugins.
 
@@ -57,9 +57,14 @@ This wiki is written for both **human developers** and **AI coding agents**. Eve
 - [.grph DSL Specification](docs/lore-graph/grph-dsl-specification.md): Binary magic header, grammar, node/box/connector/followup syntax, colors, and auto-layout.
 - [Lore Database & MCP](docs/lore-graph/lore-database-and-mcp.md): Archive JSON schemas and `manage_lore_data` CRUD workflow.
 
-### Project Formats & AO3 Compatibility
+### Third-Party Cloud Agents & CLI
+- [Antigravity Integration](docs/agents/antigravity.md): Native `agy` CLI setup, Purist hide toggle, Safe Studio vs Full Power mode, Chromium guidance, `/yeah-side-question`, and Orchestrate drawer.
+- [Third-Party Agent Integrations](docs/agents/third-party-integrations.md): Pure Rust `ensemble-third-party-agents-integration` crate architecture, `CloudAgentProvider`, Peer Quota Board, and adding `src/astra/`.
+- [CLI Reference](docs/cli/README.md): Separated `ensemble plugin`, `ensemble skill`, and `ensemble agent` commands, Marketplace default, `-gh` CI gate, and `--allow-unverified-*` danger flags.
+
+### Project Formats, Customization & AO3 Compatibility
 - [.ao3proj & .eff Spec](docs/formats/ao3proj-and-eff-spec.md): PKZIP default, Beta ZSTD, `.eff` magic & MIME, archive caps, `metadata.xml`, `plugin-assets/`, `agentic-datas/`, and AES v1/v2 crypto.
-- [.etd Theme Design Spec](docs/formats/etd-theme-spec.md): Declarative `.etd` archive container, `theme.xml`, static-only `theme.ts` validator, CSS sanitizer, WCAG contrast checks, and Apple/macOS-style titlebar hooks.
+- [Appearance, Textures & Live Preview](docs/customization/appearance-and-textures.md): Built-in accent color, surface tint, paper/linen/matte texture, corners, density, button feel, and interactive preview (replaces retired `.etd` packages).
 - [AO3 HTML & Work Skin](docs/formats/ao3-html-and-workskin.md): Allowed 64 tags, 10 attributes, sanitizer rules, HTML/CSS linter rules, and formatter.
 
 ### Ecosystem, Wrangling & Security
