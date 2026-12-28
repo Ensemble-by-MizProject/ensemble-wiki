@@ -23,7 +23,8 @@ crates/ensemble-third-party-agents-integration/
     traits.rs                # CloudAgentProvider async trait
     browser_check.rs         # Chromium detection & Full Power guidance
     registry.rs              # CloudAgentRegistry & PeerQuotaBoard (cloud-only)
-    orchestrator.rs          # Quota-aware Planner -> Worker runner
+    orchestrator.rs          # 3-stage verified Planner -> Executor -> Review runner
+    haa2a.rs                 # Human and Agent to Agent room runner (In Order / All at Once / Plan & Execute)
     antigravity/             # Google Antigravity native provider (agy CLI)
       mod.rs                 # AntigravityProvider impl
       cli.rs                 # Safe argv builder & subprocess streaming
@@ -60,13 +61,29 @@ Every third-party cloud agent implements one uniform async interface:
 
 ### `QuotaAwareOrchestrator` (`src/orchestrator.rs`)
 
-Coordinates two-stage **Planner -> Worker** runs across any combination of registered cloud providers:
+Coordinates 3-stage verified **Planner (Agent A) -> Executor (Agent B) -> Review (Agent A)** runs across any combination of registered cloud providers:
 
-1. Queries `PeerQuotaBoard` before launching work.
-2. Emits a `phase` event reporting live remaining quota.
-3. Calls the **Planner** provider/model to produce a structured step plan.
-4. Checks whether the selected **Worker** provider has remaining quota (`> 0%`). If exhausted, automatically falls back to the highest-remaining available cloud peer and records the switch in `orchestrator_trace`.
-5. Executes the **Worker** pass with the plan attached and returns combined output plus trace lines.
+1. Queries `PeerQuotaBoard` before launching work and emits a `phase` event reporting live remaining quota.
+2. Calls **Agent A (Planner)** to produce a structured step plan with acceptance criteria.
+3. Checks whether **Agent B (Executor)** has remaining quota (`> 0%`). If exhausted, automatically falls back to the highest-remaining available cloud peer and records the switch in `orchestrator_trace`.
+4. Executes **Agent B** with the plan attached and emits a `StepMessage` event.
+5. When `require_planner_review` is enabled (default), calls **Agent A** to audit Agent B's output and parse `VERDICT: APPROVED` vs `VERDICT: REVISE`. If revision is requested, loops up to `max_review_rounds` (clamped `1..=3`). If still not approved on the final round, emits `needs-human-review`.
+
+### HAA2A Group Chat (`src/haa2a.rs`)
+
+Supports **Human and Agent to Agent** rooms with multiple named participants:
+
+- **`resolve_target_participants`**: Routes `@alias` mentions to targeted agents, or includes all enabled participants when no alias is mentioned.
+- **`run_haa2a_discussion`**: Supports `Haa2aTurnOrder::InOrder` (sequential rolling transcript where each agent reads prior replies) and `Haa2aTurnOrder::AllAtOnce` (concurrent fan-out via `tokio::task::JoinSet`).
+- **`run_haa2a_plan_and_execute`**: Feeds room discussion directly into `run_orchestrated_turn`, pairing a Lead reviewer with a lower-cost executor model (for example `gemini-helium-low`) for verified execution.
+
+### Shared Multi-Conversation Store (`ensemble-core/src/agent_chats.rs`)
+
+Persists per-project threads under `<AppConfig>/agent_chats/<project_hash_24>/index.json` and `<chat_id>.json` using private file permissions and strict `chat_id` validation (`[a-z0-9_-]{3,48}`):
+
+- Migrates legacy single-file threads automatically to `chat-legacy01`.
+- Records per-agent `AgentParticipantStats` (`turns_completed`, `total_tokens`, `total_duration_seconds`, `avg_duration_seconds`, `reviews_approved`, `revisions_requested`, `errors`, `last_status`).
+- Exposed to other agents as read-only MCP tools `list_agent_chats` and `read_agent_chat`.
 
 ### `browser_check.rs`
 

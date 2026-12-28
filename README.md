@@ -39,7 +39,7 @@ This wiki is written for both **human developers** and **AI coding agents**. Eve
 
 ### MCP Server & Local AI
 - [MCP Overview](docs/mcp/README.md): Local OS IPC setup, `--mcp-bridge`, agent installer, and `mcp.json` discovery.
-- [Tools Reference](docs/mcp/tools-reference.md): All 36 MCP tools with exact `camelCase` parameters, annotations, and security modes.
+- [Tools Reference](docs/mcp/tools-reference.md): All 38 MCP tools with exact `camelCase` parameters, annotations, and security modes.
 - [Resources Reference](docs/mcp/resources-reference.md): All 9 static `ensemble://` resources, 13 bundled skills, and community URI template.
 - [Transports & Security](docs/mcp/transports-and-security.md): IPC ACLs, opt-in Streamable HTTP, approval flow, audit log, and bridge reconnect replay.
 - [Local AI & llama.cpp](docs/mcp/local-ai-and-llama-cpp.md): Strict loopback `llama.cpp` connector, `--include-project` trust rule, and Hardware Readiness scoring.
@@ -58,9 +58,9 @@ This wiki is written for both **human developers** and **AI coding agents**. Eve
 - [Lore Database & MCP](docs/lore-graph/lore-database-and-mcp.md): Archive JSON schemas and `manage_lore_data` CRUD workflow.
 
 ### Third-Party Cloud Agents & CLI
-- [Antigravity Integration](docs/agents/antigravity.md): Native `agy` CLI setup, Purist hide toggle, Safe Studio vs Full Power mode, Chromium guidance, `/yeah-side-question`, and Orchestrate drawer.
-- [Third-Party Agent Integrations](docs/agents/third-party-integrations.md): Pure Rust `ensemble-third-party-agents-integration` crate architecture, `CloudAgentProvider`, Peer Quota Board, and adding `src/astra/`.
-- [CLI Reference](docs/cli/README.md): Separated `ensemble plugin`, `ensemble skill`, and `ensemble agent` commands, Marketplace default, `-gh` CI gate, and `--allow-unverified-*` danger flags.
+- [Antigravity Integration](docs/agents/antigravity.md): Native `agy` CLI setup, collapsible Settings accordion, AGY grouped model picker, **Agent Chat** drawer, `chat-xxxx` IDs + per-agent stats, Safe Mode, MCP-governed chapter access, 3-stage verified Orchestrate, and HAA2A group chat.
+- [Third-Party Agent Integrations](docs/agents/third-party-integrations.md): Pure Rust `ensemble-third-party-agents-integration` crate architecture, `CloudAgentProvider`, Peer Quota Board, 3-stage verified orchestrator, HAA2A room runner, and adding `src/astra/`.
+- [CLI Reference](docs/cli/README.md): Separated `ensemble plugin`, `ensemble skill`, and `ensemble agent` (`chats`, `orchestrate`, `haa2a`) commands, Marketplace default, `-gh` CI gate, and `--allow-unverified-*` danger flags.
 
 ### Project Formats, Customization & AO3 Compatibility
 - [.ao3proj & .eff Spec](docs/formats/ao3proj-and-eff-spec.md): PKZIP default, Beta ZSTD, `.eff` magic & MIME, archive caps, `metadata.xml`, `plugin-assets/`, `agentic-datas/`, and AES v1/v2 crypto.

@@ -13,7 +13,7 @@ The Ensemble desktop binary exposes separated command groups for **plugins**, **
 ```text
 ensemble plugin <list|install|uninstall> ...
 ensemble skill  <list|install|uninstall> ...
-ensemble agent  <status|usage|models|install|ask|orchestrate> ...
+ensemble agent  <status|usage|models|chats|install|ask|orchestrate|haa2a> ...
 ensemble llama  <prompt> ...
 ensemble --mcp-bridge
 ensemble --mcp-status
@@ -112,9 +112,11 @@ Controls third-party cloud agent integrations (currently **Google Antigravity** 
 | `ensemble agent status` | `--provider <ID>` | Shows CLI detection, version, sign-in state, plugin connection, synced skill count, and Chromium setup status. |
 | `ensemble agent usage` | `--provider <ID>` | Fetches live cloud quota buckets (Gemini, Claude & GPT groups) from the provider CLI. Cloud agents only; `llama.cpp` stays standalone. |
 | `ensemble agent models` | `--provider <ID>` | Lists available models and flags orchestrator-capable entries. |
+| `ensemble agent chats` | `--project <KEY>` | Lists persisted `chat-xxxx` threads, kinds (`direct`, `orchestrate`, `haa2a`), message counts, and per-agent stats for a project. |
 | `ensemble agent install` | `--provider <ID>` (default `antigravity`) | Runs native integration setup (for Antigravity: installs/updates `~/.gemini/config/plugins/ensemble/`, syncs bundled + enabled community skills, registers MCP via `agy mcp add`). |
-| `ensemble agent ask <PROMPT>` | `--provider`, `--model`, `--effort <low\|medium\|high\|xhigh>`, `--mode <safe-studio\|full-power>`, `--side-question` | Sends a one-shot prompt to the cloud agent CLI. `--side-question` runs an isolated ephemeral prompt without polluting a saved thread. |
-| `ensemble agent orchestrate <GOAL>` | `--planner-provider`, `--planner-model`, `--worker-provider`, `--worker-model`, `--effort`, `--mode` | Runs the quota-aware Planner -> Worker orchestrator across registered cloud agents with live fallback if a worker bucket reports 0% remaining. |
+| `ensemble agent ask <PROMPT>` | `--provider`, `--model`, `--effort <low\|medium\|high\|xhigh>`, `--mode <safe-mode\|full-power>`, `--side-question` | Sends a one-shot prompt to the cloud agent CLI. Legacy `safe-studio` is still accepted as an alias for `safe-mode`. `--side-question` runs an isolated ephemeral prompt without polluting a saved thread. |
+| `ensemble agent orchestrate <GOAL>` | `--planner-provider`, `--planner-model`, `--worker-provider`, `--worker-model`, `--effort`, `--mode`, `--max-review-rounds <1..=3>`, `--no-review` | Runs the 3-stage verified **Agent A plans -> Agent B executes -> Agent A checks** orchestrator with live quota fallback and `VERDICT: APPROVED` / `VERDICT: REVISE` review loops. |
+| `ensemble agent haa2a <PROMPT>` | `--order <in-order\|all-at-once>`, `--agents <SPEC>`, `--execute-with <MODEL>`, `--full-power`, `--effort` | Runs a Human and Agent to Agent group chat turn in order or concurrently, or delegates planning and execution to a lower-cost model via `--execute-with`. |
 
 ### Examples
 
@@ -122,9 +124,11 @@ Controls third-party cloud agent integrations (currently **Google Antigravity** 
 ensemble agent status
 ensemble agent usage
 ensemble agent models
+ensemble agent chats --project harbor-rain
 ensemble agent install --provider antigravity
-ensemble agent ask --model gemini-helium-low --side-question "Reply with exactly OK"
-ensemble agent orchestrate "Check chapter 1 pacing and suggest three scene beats"
+ensemble agent ask --model gemini-helium-low --mode safe-mode --side-question "Reply with exactly OK"
+ensemble agent orchestrate --max-review-rounds 2 "Check chapter 1 pacing and suggest three scene beats"
+ensemble agent haa2a --order all-at-once --execute-with gemini-helium-low "Brainstorm chapter 2 ending beats"
 ```
 
 ---

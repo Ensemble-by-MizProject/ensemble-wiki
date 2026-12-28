@@ -1,19 +1,19 @@
 [Home](../../README.md) / [MCP](README.md) / Tools Reference
 
-# MCP Tools Reference (36 Active Tools)
+# MCP Tools Reference (38 Active Tools)
 
 | Audience | Source Crates | Applies To |
 | --- | --- | --- |
 | MCP client developers, AI agents, tool integrators | `ensemble-mcp` (`src/tools/*.rs`, `src/server.rs`) | Ensemble v1.3.0 |
 
-All tool argument structs use `#[serde(rename_all = "camelCase")]` unless a field specifies an explicit rename (such as `type` in `add_lore_node`). The 6 active tool routers register **36 tools** total:
+All tool argument structs use `#[serde(rename_all = "camelCase")]` unless a field specifies an explicit rename (such as `type` in `add_lore_node`). The 6 active tool routers register **38 tools** total:
 
 | Module | Source File | Tool Count |
 | --- | --- | --- |
 | Project | `crates/ensemble-mcp/src/tools/project.rs` | 11 |
 | Chapters | `crates/ensemble-mcp/src/tools/chapters.rs` | 6 |
 | Lore | `crates/ensemble-mcp/src/tools/lore.rs` | 7 |
-| Agentic | `crates/ensemble-mcp/src/tools/agentic.rs` | 8 |
+| Agentic | `crates/ensemble-mcp/src/tools/agentic.rs` | 10 |
 | Media | `crates/ensemble-mcp/src/tools/media.rs` | 2 |
 | Skills | `crates/ensemble-mcp/src/tools/skills.rs` | 2 |
 
@@ -398,7 +398,7 @@ All `manage_lore_data` actions also accept optional `model` (`string`).
 
 ---
 
-## 4. Agentic Workspace Tools (8)
+## 4. Agentic Workspace Tools (10)
 
 ### `get_agent_presence`
 
@@ -496,6 +496,30 @@ Returns the reverse-chronological audit log of agent actions and thoughts from t
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `limit` | `integer` | No | Maximum entries to return (default: `50`). |
+
+### `list_agent_chats`
+
+Lists saved Agent Chat, Orchestrate, and HAA2A conversations for the open project, including each `chatId` and per-agent stats so peer agents can reference earlier threads. Returns `contentTrust: "untrusted_project_data"`.
+
+- **Annotations**: `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`
+- **Security**: `check_read`
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `projectKey` | `string` | No | Optional project key override. Defaults to the currently open project. |
+
+### `read_agent_chat`
+
+Reads another Agent Chat, Orchestrate, or HAA2A conversation by `chatId` along with participant roles, per-agent stats (tokens, turns, duration, review approvals), and `prompt_guard` warnings. Returns `contentTrust: "untrusted_project_data"`.
+
+- **Annotations**: `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`
+- **Security**: `check_read`
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `chatId` | `string` | Yes | Conversation ID to read (for example `"chat-a1b2c3d4"`). Validated against `[a-z0-9_-]{3,48}`. |
+| `projectKey` | `string` | No | Optional project key override. Defaults to the currently open project. |
+| `maxMessages` | `integer` | No | Maximum number of most recent messages to return (`1` to `100`, default: `30`). |
 
 ---
 

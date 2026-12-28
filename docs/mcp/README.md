@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Writers using AI assistants, MCP client developers, AI agents | `ensemble-mcp`, `ensemble-core`, `ensemble-tauri` | Ensemble v1.3.0 (`rmcp` v3.13) |
 
-Ensemble embeds a Model Context Protocol (MCP) server directly inside the running desktop studio (`serverInfo.name`: `ensemble-ao3-typewriter`). AI harnesses connect over a user-private Local OS IPC channel through the `--mcp-bridge` stdio relay, exposing **36 tools**, **9 static resources**, **13 bundled skills**, and **1 dynamic community skill resource template**.
+Ensemble embeds a Model Context Protocol (MCP) server directly inside the running desktop studio (`serverInfo.name`: `ensemble-ao3-typewriter`). AI harnesses connect over a user-private Local OS IPC channel through the `--mcp-bridge` stdio relay, exposing **38 tools**, **9 static resources**, **14 bundled skills**, and **1 dynamic community skill resource template**.
 
 ## Quick Setup with `--mcp-bridge`
 
@@ -101,7 +101,7 @@ Running `ensemble --mcp-status` reads `mcp.json`, prints the recorded PID, times
 
 | Page | Summary |
 | --- | --- |
-| [Tools Reference](tools-reference.md) | All 36 MCP tools with exact `camelCase` parameters, types, annotations, conditional rules, and blocked legacy tools |
+| [Tools Reference](tools-reference.md) | All 38 MCP tools with exact `camelCase` parameters, types, annotations, conditional rules, and blocked legacy tools |
 | [Resources Reference](resources-reference.md) | All 9 static `ensemble://` resources, all 13 bundled skills, and the community skill URI template |
 | [Transports and Security](transports-and-security.md) | Local IPC vs opt-in HTTP, access modes, approval timeouts (`120s` vs `55s`), progress tokens, audit logs, and stdio bridge replay |
 | [Local AI and llama.cpp](local-ai-and-llama-cpp.md) | Loopback `llama.cpp` connector spec, CLI usage, UI disclaimer gate, and the 100-point Hardware Readiness Estimator |
