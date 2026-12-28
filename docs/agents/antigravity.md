@@ -59,9 +59,12 @@ Once **Enable Antigravity Inside Ensemble** is toggled ON (requires `allowMcpAcc
 - **Per-agent stats popover**: Tracks turns completed, total tokens, average duration, approved reviews, revisions requested, and last status for every agent in the active chat.
 - **MCP-governed chapter access**: The manual `Attach chapter` checkbox is replaced with a clickable **`MCP: <policy>`** pill (`Ask before write`, `Read-only`, or `Always allow`). Agents read chapters via `list_chapters` / `get_chapter` and propose changes through Ensemble MCP write tools so global approval rules govern edits.
 - **Peer Cloud Quota pill**: Opens the live cloud-only quota popover (local `llama.cpp` stays standalone).
-- **Ephemeral `/yeah-side-question`**: Prefix a message with `/yeah-side-question <prompt>` (or press **Side Q**) to open a concurrent side answer card without polluting the main chat thread.
+- **Slash commands (`/` menu)**: Type `/` (or click **`/ Commands`**) in the single-send composer to invoke:
+  - `/plan <goal>`: Runs verified 3-stage planning, execution, and review (uses the selected Executor model in HAA2A).
+  - `/follow-up <topic>` (alias `/grill-me`): Interviews the author with 2 to 4 concise numbered clarifying questions before drafting or editing.
+  - `/yeah-side-question <prompt>` (alias `/side`): Opens a concurrent side answer card without polluting the main chat thread.
 - **Orchestrate tab (3-stage verified flow)**: Agent A plans (with acceptance criteria) -> Agent B executes -> Agent A **must review Agent B's output** (`VERDICT: APPROVED` or `VERDICT: REVISE`, looping up to `max_review_rounds`, `1..=3`). If Agent A still requests revisions on the final round, the step is flagged `NEEDS REVIEW`.
-- **HAA2A tab (Human and Agent to Agent)**: Group chat room where the author and multiple named agents converse together. Supports **`In Order`** (sequential rolling transcript) or **`All at Once`** (concurrent fan-out via `tokio::task::JoinSet`), `@alias` targeting, an editable participant roster, and **`Plan & Run`** to delegate execution to a low-cost model (such as `gemini-helium-low`) with mandatory Lead verification.
+- **HAA2A tab (Human and Agent to Agent)**: Group chat room where the author and multiple named agents converse together. Supports **`In Order`** (sequential rolling transcript) or **`All at Once`** (concurrent fan-out via `tokio::task::JoinSet`), `@alias` targeting, an editable participant roster, and `/plan` to delegate execution to a low-cost model (such as `gemini-helium-low`) with mandatory Lead verification.
 - **Copy, Insert, and Cancel**: Copy or insert any assistant message into the editor, or cleanly abort an in-flight `agy` subprocess.
 
 ## Verified `agy` CLI Invocation Notes
