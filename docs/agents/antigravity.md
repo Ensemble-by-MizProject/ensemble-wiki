@@ -27,7 +27,7 @@ Clicking **Connect & Sync Plugin** in Settings (or running `ensemble agent insta
 
 1. Writes the up-to-date Ensemble plugin bundle into `~/.gemini/config/plugins/ensemble/` (including `plugin.json`, `README.md`, `rules/AGENTS.md`, and `mcp_config.json`).
 2. Syncs all **14 bundled core skills** plus any **enabled community skills** into the plugin's `skills/` directory.
-3. Registers Ensemble's stdio IPC bridge with Antigravity (`agy mcp add ensemble-ao3-typewriter <ensemble-bin> -- --mcp-bridge`).
+3. Writes plugin-scoped `mcp_config.json` inside `~/.gemini/config/plugins/ensemble/` and prunes stale global `"ensemble"` / `"ensemble-ao3-typewriter"` entries from `~/.gemini/antigravity/mcp_config.json` and `~/.gemini/config/mcp_config.json` (preserving all other MCP servers) so Antigravity never mounts duplicate servers.
 4. Runs `agy plugin validate <dir> --json` and `agy plugin enable ensemble` so Antigravity picks up updates immediately.
 
 ## Settings Card (Collapsible Provider Accordion)
@@ -54,9 +54,10 @@ Inside the expanded card, **Default Model & Effort** uses the grouped `AgentMode
 
 Once **Enable Antigravity Inside Ensemble** is toggled ON (requires `allowMcpAccess` + `agy` installed), an **Agent** button appears in the editor titlebar and opens the **Agent Chat** drawer:
 
-- **Grouped model picker**: Family rows (such as `Gemini Neon`, `Gemini Carbon`, `Gemini Helium`, `Gemini Hydrogen`, `Orchestrator`, `Claude Opus 5.5`, `Claude Sonnet 5.5`) expand inline to choose effort tiers without clipping in narrow panes. A separate redundant effort chip is removed.
-- **Multi-conversation `chat-xxxx` IDs**: Each project stores multiple named threads under `<AppConfig>/agent_chats/<project_hash_24>/`. Switch threads, create new chats, copy the `chat-xxxx` ID, or link earlier chats as reference context. Agents can also inspect earlier conversations via MCP tools `list_agent_chats` and `read_agent_chat`.
-- **Per-agent stats popover**: Tracks turns completed, total tokens, average duration, approved reviews, revisions requested, and last status for every agent in the active chat.
+- **Codex-style decluttered header & Chats History view**: Single-row slim header displays the human-readable chat title (double-click to rename), History toggle (`history` / `arrow_back`), New Chat (`edit_square`), and `...` actions menu (Rename, Fork, Agent Stats, Cloud Quota, **Copy chat ID** tucked away for agent referencing, Link chats, Clear messages). The History view lists threads with relative timestamps, mode/fork badges, inline rename, fork, link context, copy ID, and delete.
+- **One-time agent auto-titling & user lock**: Agents can set a concise 3 to 6 word title once per chat via leading `TITLE: <title>` or MCP `set_agent_chat_title`. Author renames lock the title permanently against agent changes. Forking copies messages into a fresh `chat-xxxx` thread (`forkedFrom`) with clean stats and session state.
+- **Safe Markdown rendering**: Assistant replies, live streaming output, and side answers render headings, bold/italic/strikethrough, lists, blockquotes, horizontal rules, fenced code blocks, and `http(s)` links as pure React elements (zero `dangerouslySetInnerHTML`). `file://` and other non-web schemes render as inert code references.
+- **Bottom composer card**: Houses the compact mode tabs (`Chat | Orchestrate | HAA2A`), upward-opening borderless `AgentModelPicker`, single primary Send button, and `+` actions menu containing slash commands, Safe Mode toggle, MCP policy link, and Link chats. Orchestrate and HAA2A configuration panels stay collapsed into one summary pill above the feed until expanded.
 - **MCP-governed chapter access**: The manual `Attach chapter` checkbox is replaced with a clickable **`MCP: <policy>`** pill (`Ask before write`, `Read-only`, or `Always allow`). Agents read chapters via `list_chapters` / `get_chapter` and propose changes through Ensemble MCP write tools so global approval rules govern edits.
 - **Peer Cloud Quota pill**: Opens the live cloud-only quota popover (local `llama.cpp` stays standalone).
 - **Slash commands (`/` menu)**: Type `/` (or click **`/ Commands`**) in the single-send composer to invoke:

@@ -1,19 +1,19 @@
 [Home](../../README.md) / [MCP](README.md) / Tools Reference
 
-# MCP Tools Reference (38 Active Tools)
+# MCP Tools Reference (39 Active Tools)
 
 | Audience | Source Crates | Applies To |
 | --- | --- | --- |
 | MCP client developers, AI agents, tool integrators | `ensemble-mcp` (`src/tools/*.rs`, `src/server.rs`) | Ensemble v1.3.0 |
 
-All tool argument structs use `#[serde(rename_all = "camelCase")]` unless a field specifies an explicit rename (such as `type` in `add_lore_node`). The 6 active tool routers register **38 tools** total:
+All tool argument structs use `#[serde(rename_all = "camelCase")]` unless a field specifies an explicit rename (such as `type` in `add_lore_node`). The 6 active tool routers register **39 tools** total:
 
 | Module | Source File | Tool Count |
 | --- | --- | --- |
 | Project | `crates/ensemble-mcp/src/tools/project.rs` | 11 |
 | Chapters | `crates/ensemble-mcp/src/tools/chapters.rs` | 6 |
 | Lore | `crates/ensemble-mcp/src/tools/lore.rs` | 7 |
-| Agentic | `crates/ensemble-mcp/src/tools/agentic.rs` | 10 |
+| Agentic | `crates/ensemble-mcp/src/tools/agentic.rs` | 11 |
 | Media | `crates/ensemble-mcp/src/tools/media.rs` | 2 |
 | Skills | `crates/ensemble-mcp/src/tools/skills.rs` | 2 |
 
@@ -398,7 +398,7 @@ All `manage_lore_data` actions also accept optional `model` (`string`).
 
 ---
 
-## 4. Agentic Workspace Tools (10)
+## 4. Agentic Workspace Tools (11)
 
 ### `get_agent_presence`
 
@@ -520,6 +520,19 @@ Reads another Agent Chat, Orchestrate, or HAA2A conversation by `chatId` along w
 | `chatId` | `string` | Yes | Conversation ID to read (for example `"chat-a1b2c3d4"`). Validated against `[a-z0-9_-]{3,48}`. |
 | `projectKey` | `string` | No | Optional project key override. Defaults to the currently open project. |
 | `maxMessages` | `integer` | No | Maximum number of most recent messages to return (`1` to `100`, default: `30`). |
+
+### `set_agent_chat_title`
+
+Sets a concise title for an Agent Chat conversation once. Fails if the author renamed it (`titleLockedByUser: true`) or if an agent already titled it (`agentTitled: true`).
+
+- **Annotations**: `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`
+- **Security**: `check_read`
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `chatId` | `string` | Yes | Conversation ID to title (for example `"chat-a1b2c3d4"`). Validated against `[a-z0-9_-]{3,48}`. |
+| `title` | `string` | Yes | Concise 3 to 6 word title (`1` to `80` characters). |
+| `projectKey` | `string` | No | Optional project key override. Defaults to the currently open project. |
 
 ---
 

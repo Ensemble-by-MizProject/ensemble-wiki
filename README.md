@@ -39,7 +39,7 @@ This wiki is written for both **human developers** and **AI coding agents**. Eve
 
 ### MCP Server & Local AI
 - [MCP Overview](docs/mcp/README.md): Local OS IPC setup, `--mcp-bridge`, agent installer, and `mcp.json` discovery.
-- [Tools Reference](docs/mcp/tools-reference.md): All 38 MCP tools with exact `camelCase` parameters, annotations, and security modes.
+- [Tools Reference](docs/mcp/tools-reference.md): All 39 MCP tools with exact `camelCase` parameters, annotations, and security modes.
 - [Resources Reference](docs/mcp/resources-reference.md): All 9 static `ensemble://` resources, 13 bundled skills, and community URI template.
 - [Transports & Security](docs/mcp/transports-and-security.md): IPC ACLs, opt-in Streamable HTTP, approval flow, audit log, and bridge reconnect replay.
 - [Local AI & llama.cpp](docs/mcp/local-ai-and-llama-cpp.md): Strict loopback `llama.cpp` connector, `--include-project` trust rule, and Hardware Readiness scoring.
