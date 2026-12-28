@@ -23,7 +23,7 @@ Ensemble integrates natively with **Google Antigravity** by talking directly to 
 
 ## One-Click Native Setup (`Connect & Sync Plugin`)
 
-Clicking **Connect & Sync Plugin** in Settings (or running `ensemble agent install --provider antigravity`) performs four deterministic steps:
+Clicking **Connect & Sync Plugin** in Settings (or running `ensemble agent install antigravity`) performs four deterministic steps:
 
 1. Writes the up-to-date Ensemble plugin bundle into `~/.gemini/config/plugins/ensemble/` (including `plugin.json`, `README.md`, `rules/AGENTS.md`, and `mcp_config.json`).
 2. Syncs all **14 bundled core skills** plus any **enabled community skills** into the plugin's `skills/` directory.
@@ -32,7 +32,7 @@ Clicking **Connect & Sync Plugin** in Settings (or running `ensemble agent insta
 
 ## Settings Card (Collapsible Provider Accordion)
 
-In **Settings > AI & MCP Server**, the **Google Antigravity Integration** card renders as a collapsible `<details>` accordion (collapsed by default) so future cloud providers such as Codex/Astra stack cleanly underneath. Its summary header displays compact status badges:
+In **Settings > AI & MCP Server**, the **Google Antigravity Integration** card renders as a collapsible `<details>` accordion (collapsed by default) stacked cleanly with **OpenAI Codex** and any future cloud providers. Its summary header displays compact status badges:
 
 - **Enabled state**: `On` or `Off`
 - **CLI version**: `agy <version>` when detected
@@ -82,10 +82,9 @@ Contributors modifying `src/antigravity/cli.rs` or `parser.rs` should preserve t
 ```bash
 ensemble agent status
 ensemble agent usage
-ensemble agent models
-ensemble agent chats --project <PROJECT_KEY>
-ensemble agent install --provider antigravity
-ensemble agent ask --model gemini-helium-low --mode safe-mode --side-question "Reply with exactly OK"
+ensemble agent models antigravity
+ensemble agent install antigravity
+ensemble agent ask --provider antigravity --model gemini-helium-low --side-question "Reply with exactly OK"
 ensemble agent orchestrate --max-review-rounds 2 "Audit chapter 3 timeline consistency"
 ensemble agent haa2a --order in-order --execute-with gemini-helium-low "Outline chapter 4 stakes"
 ```
@@ -102,6 +101,7 @@ ensemble agent haa2a --order in-order --execute-with gemini-helium-low "Outline 
 ## Related Pages
 
 - [Third-Party Agent Integrations](third-party-integrations.md)
+- [OpenAI Codex Integration](codex.md)
 - [CLI Reference](../cli/README.md)
 - [MCP Server Overview](../mcp/README.md)
 - [Skills System Overview](../skills/README.md)

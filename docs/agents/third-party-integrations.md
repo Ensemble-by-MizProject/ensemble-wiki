@@ -4,11 +4,11 @@
 
 | Field | Value |
 | --- | --- |
-| Audience | Rust contributors, AI harness maintainers (Antigravity, GPT Astra, future providers) |
+| Audience | Rust contributors, AI harness maintainers (Antigravity, OpenAI Codex, future providers) |
 | Source Crate | `crates/ensemble-third-party-agents-integration/` |
 | Applies To | Ensemble Desktop v1.3.0+ (`#![forbid(unsafe_code)]`, pure Rust, zero `tauri` dep) |
 
-`ensemble-third-party-agents-integration` is a pure Rust workspace crate that hosts native CLI-backed cloud agent integrations outside the Tauri shell. Each provider owns its own subdirectory under `src/`, making it straightforward to add future agents (such as **GPT Astra** under `src/astra/`) without touching the core orchestrator, UI drawer, or MCP server.
+`ensemble-third-party-agents-integration` is a pure Rust workspace crate that hosts native CLI-backed cloud agent integrations outside the Tauri shell. Each provider owns its own subdirectory under `src/` (currently `antigravity/` and `codex/`), making it straightforward to add future agents without touching the core orchestrator, UI drawer, or MCP server.
 
 ## Crate Layout
 
@@ -25,14 +25,18 @@ crates/ensemble-third-party-agents-integration/
     registry.rs              # CloudAgentRegistry & PeerQuotaBoard (cloud-only)
     orchestrator.rs          # 3-stage verified Planner -> Executor -> Review runner
     haa2a.rs                 # Human and Agent to Agent room runner (In Order / All at Once / Plan & Execute)
+    prompt.rs                # Shared manuscript and MCP context builder
+    codex/                   # OpenAI Codex native provider (codex app-server stdio JSON-RPC)
+      mod.rs                 # CodexProvider impl, MCP bridge registration, context/usage helpers
+      protocol.rs            # stdio app-server lifecycle, turn streaming, read-only sandbox
     antigravity/             # Google Antigravity native provider (agy CLI)
       mod.rs                 # AntigravityProvider impl
       cli.rs                 # Safe argv builder & subprocess streaming
       parser.rs              # NDJSON stream-json, models, and usage --json parsers
       installer.rs           # Native plugin, MCP registration, and skills sync
-    astra/                   # Reserved slot for GPT Astra provider integration
   tests/
     integration_tests.rs     # Offline parser, argv, browser, installer, and quota tests
+    codex_smoke.py           # Offline Linux smoke test for Codex app-server + MCP bridge
 ```
 
 ## Core Abstractions
@@ -43,7 +47,7 @@ Every third-party cloud agent implements one uniform async interface:
 
 | Method | Responsibility |
 | --- | --- |
-| `provider_id(&self) -> &'static str` | Stable lowercase ID (e.g. `"antigravity"`, `"astra"`) |
+| `provider_id(&self) -> &'static str` | Stable lowercase ID (for example `"antigravity"`, `"codex"`) |
 | `display_name(&self) -> &'static str` | Human-readable label shown in Settings and the Agent drawer |
 | `is_cloud_provider(&self) -> bool` | Always `true` for peer quota board participants |
 | `probe_status(&self, chromium_override: Option<&str>)` | Checks CLI binary, version, auth state, installed integration, synced skills, and Chromium availability |
@@ -89,18 +93,28 @@ Persists per-project threads under `<AppConfig>/agent_chats/<project_hash_24>/in
 
 Inspects whether a Chromium-based browser (`chromium`, `chromium-browser`, `google-chrome`, `brave`, `microsoft-edge`, `vivaldi`, or an explicit user override path) is available on the host. When missing in **Full Power** mode, providers emit structured setup guidance instead of failing silently.
 
-## How to Add a New Provider (for example `src/astra/`)
+## Registered Providers
 
-1. Create `src/astra/` with `mod.rs`, `cli.rs`, `parser.rs`, and `installer.rs`.
-2. Implement `CloudAgentProvider` for `AstraProvider`.
-3. Export `pub mod astra;` in `src/lib.rs` (keeping `#![forbid(unsafe_code)]` and zero `.unwrap()`/`.expect()` in production paths).
-4. Register `AstraProvider` inside `CloudAgentRegistry::with_defaults()` (or `state.rs` in `ensemble-tauri`).
-5. Add offline fixture tests in `tests/integration_tests.rs` covering CLI arg building, stream parsing, quota JSON parsing, and fallback routing.
-6. Update Settings and `AgentChatDrawer` provider selectors to surface the new provider alongside Antigravity (all still gated behind `allowMcpAccess`).
+| Provider ID | Directory | Transport | Default Isolation |
+| --- | --- | --- | --- |
+| `antigravity` | `src/antigravity/` | `agy --output-format=stream-json` | `--sandbox` in Safe Mode; optional Chromium Full Power |
+| `codex` | `src/codex/` | `codex app-server --listen stdio://` | `sandbox: "read-only"`, `approvalPolicy: "never"`, all approval requests declined |
+
+Both providers are registered inside `CloudAgentRegistry::with_defaults()`.
+
+## How to Add a New Provider
+
+1. Create `src/<provider>/` with `mod.rs` (and transport/parser/installer modules as needed).
+2. Implement `CloudAgentProvider` for your provider struct.
+3. Export `pub mod <provider>;` in `src/lib.rs` (keeping `#![forbid(unsafe_code)]` and zero `.unwrap()`/`.expect()` in production paths).
+4. Register `Arc::new(YourProvider::default())` inside `CloudAgentRegistry::with_defaults()` in `src/registry.rs`.
+5. Add offline fixture tests in `tests/` covering protocol/CLI parsing, sandbox boundaries, and quota handling.
+6. Update Settings and `AgentChatDrawer` provider selectors to surface the new provider alongside Antigravity and Codex (all gated behind `allowMcpAccess`).
 
 ## Related Pages
 
 - [Google Antigravity Integration](antigravity.md)
+- [OpenAI Codex Integration](codex.md)
 - [Architecture Overview](../getting-started/architecture-overview.md)
 - [CLI Reference](../cli/README.md)
 - [Local AI and llama.cpp](../mcp/local-ai-and-llama-cpp.md)

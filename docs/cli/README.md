@@ -105,29 +105,32 @@ ensemble skill install --local ./slow-burn-pacing/SKILL.md
 
 ## `ensemble agent`
 
-Controls third-party cloud agent integrations (currently **Google Antigravity** via the local `agy` CLI).
+Controls third-party cloud agent integrations (**Google Antigravity** via local `agy` CLI and **OpenAI Codex** via local `codex app-server`).
 
 | Command | Flags / Args | Behavior |
 | --- | --- | --- |
-| `ensemble agent status` | `--provider <ID>` | Shows CLI detection, version, sign-in state, plugin connection, synced skill count, and Chromium setup status. |
-| `ensemble agent usage` | `--provider <ID>` | Fetches live cloud quota buckets (Gemini, Claude & GPT groups) from the provider CLI. Cloud agents only; `llama.cpp` stays standalone. |
-| `ensemble agent models` | `--provider <ID>` | Lists available models and flags orchestrator-capable entries. |
+| `ensemble agent status` | none | Shows CLI detection, version, sign-in state, plugin/MCP connection, synced skill count, and Chromium setup status for all registered providers. |
+| `ensemble agent usage` | none | Fetches live cloud quota / rate-limit buckets across registered cloud agents. Cloud agents only; `llama.cpp` stays standalone. |
+| `ensemble agent models [PROVIDER]` | positional `PROVIDER` (default `antigravity`) | Lists available models for `antigravity` or `codex` and flags orchestrator-capable entries. |
 | `ensemble agent chats` | `--project <KEY>` | Lists persisted `chat-xxxx` threads, kinds (`direct`, `orchestrate`, `haa2a`), message counts, and per-agent stats for a project. |
-| `ensemble agent install` | `--provider <ID>` (default `antigravity`) | Runs native integration setup (for Antigravity: installs/updates `~/.gemini/config/plugins/ensemble/`, syncs bundled + enabled community skills, registers MCP via `agy mcp add`). |
-| `ensemble agent ask <PROMPT>` | `--provider`, `--model`, `--effort <low\|medium\|high\|xhigh>`, `--mode <safe-mode\|full-power>`, `--side-question` | Sends a one-shot prompt to the cloud agent CLI. Legacy `safe-studio` is still accepted as an alias for `safe-mode`. `--side-question` runs an isolated ephemeral prompt without polluting a saved thread. |
-| `ensemble agent orchestrate <GOAL>` | `--planner-provider`, `--planner-model`, `--worker-provider`, `--worker-model`, `--effort`, `--mode`, `--max-review-rounds <1..=3>`, `--no-review` | Runs the 3-stage verified **Agent A plans -> Agent B executes -> Agent A checks** orchestrator with live quota fallback and `VERDICT: APPROVED` / `VERDICT: REVISE` review loops. |
-| `ensemble agent haa2a <PROMPT>` | `--order <in-order\|all-at-once>`, `--agents <SPEC>`, `--execute-with <MODEL>`, `--full-power`, `--effort` | Runs a Human and Agent to Agent group chat turn in order or concurrently, or delegates planning and execution to a lower-cost model via `--execute-with`. |
+| `ensemble agent install [PROVIDER]` | positional `PROVIDER` (default `antigravity`) | Runs native integration setup (`antigravity`: installs/updates `~/.gemini/config/plugins/ensemble/`, syncs skills, registers MCP; `codex`: registers `ensemble --mcp-bridge` via `codex mcp add`). |
+| `ensemble agent ask <PROMPT>` | `--provider`, `--model`, `--effort <low\|medium\|high\|xhigh>`, `--conversation <THREAD_ID>`, `--full-power`, `--side-question` | Sends a prompt to the chosen cloud agent CLI and streams its reply. `--side-question` runs an isolated ephemeral prompt without continuing a thread. |
+| `ensemble agent orchestrate <GOAL>` | `--planner-provider`, `--planner-model`, `--worker-provider`, `--worker-model`, `--effort`, `--max-review-rounds <1..=3>`, `--no-review`, `--full-power` | Runs the 3-stage verified **Agent A plans -> Agent B executes -> Agent A checks** orchestrator with live quota fallback and `VERDICT: APPROVED` / `VERDICT: REVISE` review loops. |
+| `ensemble agent haa2a <PROMPT>` | `--provider`, `--order <in-order\|all-at-once>`, `--agents <SPEC>`, `--execute-with <MODEL>`, `--full-power`, `--effort` | Runs a Human and Agent to Agent group chat turn in order or concurrently, or delegates planning and execution to a lower-cost model via `--execute-with`. |
 
 ### Examples
 
 ```bash
 ensemble agent status
 ensemble agent usage
-ensemble agent models
+ensemble agent models antigravity
+ensemble agent models codex
 ensemble agent chats --project harbor-rain
-ensemble agent install --provider antigravity
-ensemble agent ask --model gemini-helium-low --mode safe-mode --side-question "Reply with exactly OK"
-ensemble agent orchestrate --max-review-rounds 2 "Check chapter 1 pacing and suggest three scene beats"
+ensemble agent install antigravity
+ensemble agent install codex
+ensemble agent ask --provider antigravity --model gemini-helium-low --side-question "Reply with exactly OK"
+ensemble agent ask --provider codex "Suggest a title for a story about a lighthouse."
+ensemble agent orchestrate --planner-provider codex --worker-provider antigravity --max-review-rounds 2 "Check chapter 1 pacing and suggest three scene beats"
 ensemble agent haa2a --order all-at-once --execute-with gemini-helium-low "Brainstorm chapter 2 ending beats"
 ```
 
@@ -156,4 +159,5 @@ ensemble agent haa2a --order all-at-once --execute-with gemini-helium-low "Brain
 - [Plugins Packaging and CI](../plugins/packaging-and-ci.md)
 - [Skills Sealed Releases and CI](../skills/sealed-releases-and-ci.md)
 - [Google Antigravity Integration](../agents/antigravity.md)
+- [OpenAI Codex Integration](../agents/codex.md)
 - [Third-Party Agent Crate Architecture](../agents/third-party-integrations.md)

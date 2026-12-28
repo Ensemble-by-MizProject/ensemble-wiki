@@ -74,7 +74,7 @@ flowchart TD
 | `ensemble-net` | `crates/ensemble-net` | `Ao3Client`, `Ao3Parser`, `Ao3Session`, `altcha`, `wrangling`, `skill_fetcher`, `marketplace_comments`, `updater` | Enforces HTTPS and sealed-release verification on remote skill bundles |
 | `ensemble-account` | `crates/ensemble-account` | `MizProjectAccountClient`, OAuth 2.0 + PKCE (`LoopbackOAuthListener`), RFC 7009 revocation, device session checks, `StoredAccountSession`, skill sync | Rejects plain HTTP except explicitly allowed loopback dev URLs; unconditional local wipe on sign-out; private session storage |
 | `ensemble-mcp` | `crates/ensemble-mcp` | Embedded `rmcp` v3.13 server (36 tools, 9 static resources, 13 bundled skills, 1 template), `McpSecurityManager`, `ApprovalBroker`, `McpAuditLog`, `McpBridge`, `McpAgentInstaller`, `skill_security`, `llama` connector | Zero TCP ports by default (Local OS IPC only); `AskBeforeWrite` human approval gate |
-| `ensemble-third-party-agents-integration` | `crates/ensemble-third-party-agents-integration` | `CloudAgentProvider`, `CloudAgentRegistry`, `PeerQuotaBoard`, `QuotaAwareOrchestrator`, `antigravity/` (`agy` CLI + plugin/MCP/skills installer) | `#![forbid(unsafe_code)]`; pure Rust with zero `tauri` dependency; cloud-only quota board (local `llama.cpp` stays standalone); gated behind `allowMcpAccess` |
+| `ensemble-third-party-agents-integration` | `crates/ensemble-third-party-agents-integration` | `CloudAgentProvider`, `CloudAgentRegistry`, `PeerQuotaBoard`, `QuotaAwareOrchestrator`, `antigravity/` (`agy` CLI + plugin/MCP/skills installer), `codex/` (`codex app-server` stdio JSON-RPC + MCP bridge registration) | `#![forbid(unsafe_code)]`; pure Rust with zero `tauri` dependency; cloud-only quota board (local `llama.cpp` stays standalone); gated behind `allowMcpAccess` |
 | `ensemble-tauri` | `crates/ensemble-tauri` | Desktop window shell (`decorations: false`), typed `#[tauri::command]` handlers, CLI subcommands (`llama`, `plugin`, `skill`, `agent`, `--mcp-bridge`, `--mcp-status`) | Keeps `tauri` isolated from all pure-Rust library crates |
 
 ## Tauri v2 Shell and Decoupled Core
@@ -141,5 +141,6 @@ The desktop binary enters through a thin `crates/ensemble-tauri/src/main.rs` wra
 - [CLI Reference](../cli/README.md)
 - [Third-Party Agent Integrations](../agents/third-party-integrations.md)
 - [Google Antigravity Integration](../agents/antigravity.md)
+- [OpenAI Codex Integration](../agents/codex.md)
 - [Auth, RFC 7009 & Device Sessions](../security/auth-and-sessions.md)
 - [Threat Model and Security Boundaries](../security/threat-model-and-boundaries.md)
